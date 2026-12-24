@@ -8,7 +8,6 @@ import {
   Gauge,
   SlidersHorizontal,
   Sun,
-  Zap,
   Smartphone,
   X,
 } from "lucide-react";
@@ -96,9 +95,11 @@ export function AppShell() {
             }}
             className="flex shrink-0 items-center gap-2.5 text-left"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-lcd text-on-lcd shadow-card">
-              <Zap className="h-5 w-5 text-primary" />
-            </span>
+            <img
+              src="/bijli-buddy-icon.png"
+              alt="Bijli Buddy"
+              className="h-9 w-9 rounded-xl object-contain"
+            />
             <span className="font-display text-lg font-bold tracking-tight text-on-surface">
               {t.brand}
             </span>
@@ -304,9 +305,11 @@ export function AppShell() {
           <div className="card-surface w-full max-w-md p-7">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-container text-primary">
-                  <Smartphone className="h-5 w-5" />
-                </span>
+                <img
+                  src="/bijli-buddy-icon.png"
+                  alt="Bijli Buddy"
+                  className="h-10 w-10 rounded-xl object-contain"
+                />
                 <h2 className="font-display text-xl font-bold text-on-surface">
                   {t.apkModal.title}
                 </h2>
