@@ -156,7 +156,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -196,6 +196,8 @@ export async function POST(req: Request) {
     });
 
     if (!res.ok) {
+      const errText = (await res.text()).slice(0, 300);
+      console.error(`[explain] Gemini HTTP ${res.status} (${model}):`, errText);
       return NextResponse.json(
         { explanation: fallback, language, source: "fallback" },
         { status: 200, headers: cors }

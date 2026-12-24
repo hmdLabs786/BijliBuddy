@@ -66,7 +66,7 @@ export interface AuthUser {
 
 export interface LocalUserAccount extends AuthUser {
   password: string; // Demo-grade localStorage only — not production encryption
-  sampleKey?: "shaheen179" | "high310";
+  sampleKey?: "protected145" | "shaheen179" | "high310";
 }
 
 export const JUDGE_DEMO_ACCOUNTS: readonly LocalUserAccount[] = [
@@ -74,8 +74,8 @@ export const JUDGE_DEMO_ACCOUNTS: readonly LocalUserAccount[] = [
     name: "Amina & Family",
     email: "demo.family@bijlibuddy.pk",
     password: "Bijli@123",
-    roleLabel: "Protected Family · Karachi",
-    sampleKey: "shaheen179",
+    roleLabel: "Protected Family · 145 kWh",
+    sampleKey: "protected145",
   },
   {
     name: "Saeed Ahmed",

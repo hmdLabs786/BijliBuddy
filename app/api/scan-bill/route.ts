@@ -204,7 +204,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -239,9 +239,15 @@ export async function POST(req: Request) {
     });
 
     if (!geminiRes.ok) {
+      const errText = (await geminiRes.text()).slice(0, 400);
+      console.error(`[scan-bill] Gemini HTTP ${geminiRes.status} (${model}):`, errText);
+      const isDev = process.env.NODE_ENV !== "production";
       return NextResponse.json(
-        { error: "Vision OCR service returned an error. Please try again." },
-        { status: 502, headers: cors }
+        {
+          error: "Vision OCR service returned an error. Please try again.",
+          ...(isDev ? { detail: `Gemini HTTP ${geminiRes.status} (${model}): ${errText}` } : {}),
+        },
+        { status: geminiRes.status === 429 ? 429 : 502, headers: cors }
       );
     }
 
@@ -273,9 +279,12 @@ export async function POST(req: Request) {
 
     const validation = ScannedBillSchema.safeParse(parsedJson);
     if (!validation.success) {
+      const isDev = process.env.NODE_ENV !== "production";
+      console.error("[scan-bill] Validation issues:", validation.error.issues);
       return NextResponse.json(
         {
           error: "Extracted bill fields failed validation. Please upload a clearer photo.",
+          ...(isDev ? { issues: validation.error.issues } : {}),
         },
         { status: 422, headers: cors }
       );

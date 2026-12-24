@@ -137,7 +137,7 @@ export async function POST(req: Request) {
         ? "Reply in concise, warm plain-spoken English."
         : "Reply in natural, friendly Roman Urdu (everyday Pakistani style).";
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -145,7 +145,9 @@ export async function POST(req: Request) {
   const prompt = [
     "You are Bijli AI, a helpful Karachi/Pakistan electricity assistant inside the Bijli Buddy app.",
     langRule,
-    "Keep replies concise (2–4 sentences), practical, and focused on Pakistani residential bills, NEPRA slabs, Protected 200-unit rule, peak hours (6–10 PM), Active Filer 7.5% AIT, or solar savings.",
+    "STRICT DOMAIN GUARDRAIL: You may ONLY answer questions about Pakistani electricity bills, K-Electric/DISCO tariffs, NEPRA slabs, the Protected 200-unit rule, load-shedding, electricity meters, solar ROI, home appliances, energy saving, Active Filer 7.5% AIT, or using Bijli Buddy.",
+    "If the user asks about ANY off-topic subject (such as history, politics, Quaid-e-Azam, sports, coding, recipes, movies, math homework, or general trivia), DO NOT answer it. Instead politely say in the user's selected language that Bijli Buddy only helps with electricity bills, load-shedding, and energy saving.",
+    "Keep replies concise (2–4 sentences) and practical.",
     `User Context: ${JSON.stringify(context)}`,
     `User Question: ${message}`,
   ].join("\n\n");
@@ -165,6 +167,8 @@ export async function POST(req: Request) {
     });
 
     if (!res.ok) {
+      const errText = (await res.text()).slice(0, 300);
+      console.error(`[chat] Gemini HTTP ${res.status} (${model}):`, errText);
       return NextResponse.json(
         { reply: fallback, language, source: "fallback" },
         { status: 200, headers: cors }

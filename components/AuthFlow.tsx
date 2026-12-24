@@ -23,7 +23,10 @@ interface AuthFlowProps {
   onCompleteOnboarding: () => void;
   onAuthenticate: (
     user: AuthUser,
-    options?: { loadSample?: "shaheen179" | "high310"; newAccount?: LocalUserAccount }
+    options?: {
+      loadSample?: "protected145" | "shaheen179" | "high310";
+      newAccount?: LocalUserAccount;
+    }
   ) => void;
   onContinueGuest: () => void;
 }

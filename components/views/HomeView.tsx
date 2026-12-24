@@ -16,7 +16,7 @@ import {
   Camera,
   Gauge,
   Split,
-  Volume2,
+  SlidersHorizontal,
   ShieldCheck,
   AlertTriangle,
   Zap,
@@ -28,7 +28,6 @@ import {
   getNextEventCountdown,
   type FeederInfo,
 } from "@/lib/mock-feeders";
-import { speakText } from "@/lib/api-client";
 import type { ExplainLanguage } from "@/lib/validation";
 import type { Translations } from "@/lib/i18n";
 import type { MeterReadingRecord, SavedBillRecord } from "@/lib/store";
@@ -71,7 +70,6 @@ export function HomeView({
   const [prepReminder, setPrepReminder] = useState(true);
   const [chartRange, setChartRange] = useState<"7d" | "6m">("6m");
   const [now, setNow] = useState<Date>(() => new Date());
-  const [voiceActive, setVoiceActive] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 60_000);
@@ -106,18 +104,6 @@ export function HomeView({
   const totalPkr = Math.round(bill.printed_charges.total_payable_within_due_date);
   const isSafe = audit.isProtectedEligible;
   const remainingToCliff = Math.max(0, 200 - bill.units_consumed_kwh);
-
-  const handleVoiceReadout = () => {
-    const text =
-      language === "ur"
-        ? `السلام علیکم۔ آپ کا اندازاً بجلی بل ${totalPkr} روپے ہے۔ اس مہینے ${bill.units_consumed_kwh} یونٹس استعمال ہوئے ہیں۔`
-        : language === "en"
-          ? `Assalam-o-Alaikum. Your current ${bill.utility} bill is Rs ${totalPkr.toLocaleString("en-US")} for ${bill.units_consumed_kwh} units. ${isSafe ? `${remainingToCliff} units left in your Protected limit.` : "Protected status is currently broken due to a prior spike."}`
-          : `Assalam-o-Alaikum. Aap ka ${bill.utility} bill Rs ${totalPkr} hai aur ${bill.units_consumed_kwh} units chal chuke hain. ${isSafe ? `${remainingToCliff} units baaqi hain Protected limit ke andar.` : "Pichle spike ki wajah se Protected limit toot gayi thi."}`;
-    speakText(text, language);
-    setVoiceActive(true);
-    setTimeout(() => setVoiceActive(false), 3500);
-  };
 
   return (
     <div className="space-y-6">
@@ -360,20 +346,14 @@ export function HomeView({
 
         <button
           type="button"
-          onClick={handleVoiceReadout}
-          className={`flex min-h-24 flex-col items-start justify-between rounded-[24px] p-5 text-start shadow-card transition-all hover:-translate-y-0.5 ${
-            voiceActive ? "bg-primary text-on-primary" : "bg-surface text-on-surface"
-          }`}
+          onClick={() => onNavigate("calc")}
+          className="card-surface flex min-h-24 flex-col items-start justify-between p-5 text-start transition-transform hover:-translate-y-0.5"
         >
-          <span
-            className={`flex h-11 w-11 items-center justify-center rounded-2xl ${
-              voiceActive ? "bg-white/25" : "bg-warning-container"
-            }`}
-          >
-            <Volume2 className={`h-5 w-5 ${voiceActive ? "text-on-primary" : "text-warning"}`} />
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-warning-container">
+            <SlidersHorizontal className="h-5 w-5 text-warning" />
           </span>
-          <span className="mt-3 font-display text-base font-semibold">
-            {voiceActive ? t.home.speaking : t.home.quickVoice}
+          <span className="mt-3 font-display text-base font-semibold text-on-surface">
+            {t.nav.calc}
           </span>
         </button>
       </div>

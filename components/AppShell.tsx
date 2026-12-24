@@ -8,7 +8,6 @@ import {
   Gauge,
   SlidersHorizontal,
   Sun,
-  Smartphone,
   X,
   FolderOpen,
   Plus,
@@ -26,7 +25,11 @@ import {
   type ScannedBillData,
   type UtilityCode,
 } from "@/lib/tariff-engine";
-import { SAMPLE_BILL_HIGH_310, SAMPLE_BILL_SHAHEEN_179 } from "@/lib/sample-bills";
+import {
+  SAMPLE_BILL_HIGH_310,
+  SAMPLE_BILL_PROTECTED_145,
+  SAMPLE_BILL_SHAHEEN_179,
+} from "@/lib/sample-bills";
 import { findFeederByName, KARACHI_FEEDERS, type FeederInfo } from "@/lib/mock-feeders";
 import { UTILITY_CODES, type ExplainLanguage } from "@/lib/validation";
 import { getTranslations } from "@/lib/i18n";
@@ -85,7 +88,6 @@ export function AppShell() {
   const [activeTab, setActiveTab] = useState<AppTab>("home");
   const [mode, setMode] = useState<"pro" | "asaan">("pro");
   const [language, setLanguage] = useState<ExplainLanguage>("roman");
-  const [apkModalOpen, setApkModalOpen] = useState(false);
   const [recordsOpen, setRecordsOpen] = useState(false);
 
   // Add Home form inside My Records modal
@@ -191,14 +193,19 @@ export function AppShell() {
 
   const handleAuthenticate = (
     user: AuthUser,
-    options?: { loadSample?: "shaheen179" | "high310"; newAccount?: LocalUserAccount }
+    options?: {
+      loadSample?: "protected145" | "shaheen179" | "high310";
+      newAccount?: LocalUserAccount;
+    }
   ) => {
     const sample =
-      options?.loadSample === "high310"
-        ? SAMPLE_BILL_HIGH_310
-        : options?.loadSample === "shaheen179"
-          ? SAMPLE_BILL_SHAHEEN_179
-          : null;
+      options?.loadSample === "protected145"
+        ? SAMPLE_BILL_PROTECTED_145
+        : options?.loadSample === "high310"
+          ? SAMPLE_BILL_HIGH_310
+          : options?.loadSample === "shaheen179"
+            ? SAMPLE_BILL_SHAHEEN_179
+            : null;
 
     setWorkspace((prev) => {
       let nextBills = prev.savedBills;
@@ -546,15 +553,6 @@ export function AppShell() {
 
             <button
               type="button"
-              onClick={() => setApkModalOpen(true)}
-              className="hidden min-h-10 items-center gap-1.5 rounded-full border border-outline-strong bg-surface px-3.5 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-elevated xl:inline-flex"
-            >
-              <Smartphone className="h-3.5 w-3.5" />
-              {t.header.getApk}
-            </button>
-
-            <button
-              type="button"
               onClick={handleSignOut}
               title={
                 workspace.currentUser
@@ -888,49 +886,6 @@ export function AppShell() {
               >
                 <RotateCcw className="h-4 w-4" />
                 Reset Workspace
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Get APK Modal */}
-      {apkModalOpen && (
-        <div
-          id="download-apk"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-lcd/50 p-4 backdrop-blur-sm"
-        >
-          <div className="card-surface w-full max-w-md p-7">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <img
-                  src="/bijli-buddy-icon.png"
-                  alt="Bijli Buddy"
-                  className="h-10 w-10 rounded-xl object-contain"
-                />
-                <h2 className="font-display text-xl font-bold text-on-surface">
-                  {t.apkModal.title}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setApkModalOpen(false)}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-elevated text-on-surface"
-                aria-label="Close APK modal"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <p className="mt-4 text-sm leading-relaxed text-on-surface-muted">
-              {t.apkModal.body}
-            </p>
-            <div className="mt-6 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setApkModalOpen(false)}
-                className="inline-flex min-h-12 items-center rounded-full bg-lcd px-6 text-sm font-semibold text-on-lcd"
-              >
-                {t.apkModal.cta}
               </button>
             </div>
           </div>

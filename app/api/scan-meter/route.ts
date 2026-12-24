@@ -162,7 +162,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -192,9 +192,15 @@ export async function POST(req: Request) {
     });
 
     if (!res.ok) {
+      const errText = (await res.text()).slice(0, 400);
+      console.error(`[scan-meter] Gemini HTTP ${res.status} (${model}):`, errText);
+      const isDev = process.env.NODE_ENV !== "production";
       return NextResponse.json(
-        { error: "Vision OCR service returned an error. Please try entering digits manually." },
-        { status: 502, headers: cors }
+        {
+          error: "Vision OCR service returned an error. Please try entering digits manually.",
+          ...(isDev ? { detail: `Gemini HTTP ${res.status} (${model}): ${errText}` } : {}),
+        },
+        { status: res.status === 429 ? 429 : 502, headers: cors }
       );
     }
 

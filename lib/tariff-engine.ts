@@ -507,7 +507,15 @@ export function auditScannedBill(bill: ScannedBillData): AuditResult {
     );
   }
 
-  if (Math.abs(printedReconciliationDiff) > 1) {
+  const isFrontPageOnly =
+    p.base_energy_charge === null &&
+    p.fc_surcharge === null &&
+    p.electricity_duty === null &&
+    p.gst === null &&
+    p.ptv_fee === null &&
+    p.muct_kmc === null;
+
+  if (!isFrontPageOnly && Math.abs(printedReconciliationDiff) > 1) {
     flags.push(
       `Printed line items sum to Rs ${printedLineSum.toFixed(2)}, differing from payable Rs ${p.total_payable_within_due_date} by Rs ${printedReconciliationDiff.toFixed(2)}.`
     );

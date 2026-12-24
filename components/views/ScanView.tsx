@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import {
   Camera,
   ShieldCheck,
-  Volume2,
   FileWarning,
   Copy,
   Check,
@@ -12,6 +11,7 @@ import {
   Upload,
   AlertTriangle,
   Sparkles,
+  Info,
 } from "lucide-react";
 import {
   auditScannedBill,
@@ -19,7 +19,7 @@ import {
   type ScannedBillData,
 } from "@/lib/tariff-engine";
 import { SAMPLE_BILL_HIGH_310, SAMPLE_BILL_SHAHEEN_179 } from "@/lib/sample-bills";
-import { postExplainAudit, postScanBill, speakText } from "@/lib/api-client";
+import { postExplainAudit, postScanBill } from "@/lib/api-client";
 import type { ExplainLanguage } from "@/lib/validation";
 import type { Translations } from "@/lib/i18n";
 
@@ -77,13 +77,12 @@ export function ScanView({ bill, audit, language, t, onBillLoaded }: ScanViewPro
     onBillLoaded(sample, computed);
   };
 
-  const handleExplainAndSpeak = async () => {
+  const handleExplain = async () => {
     setExplaining(true);
     setError(null);
     try {
       const res = await postExplainAudit(audit, language);
       setExplanation(res.explanation);
-      speakText(res.explanation, language);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load explanation.");
     } finally {
@@ -94,7 +93,15 @@ export function ScanView({ bill, audit, language, t, onBillLoaded }: ScanViewPro
   const p = bill.printed_charges;
   const e = audit.expectedEstimate;
 
-  const comparisonRows: Array<{
+  const isFrontPageOnly =
+    p.base_energy_charge === null &&
+    p.fc_surcharge === null &&
+    p.electricity_duty === null &&
+    p.gst === null &&
+    p.ptv_fee === null &&
+    p.muct_kmc === null;
+
+  const allComparisonRows: Array<{
     label: string;
     printed: number | null;
     expected: number | null;
@@ -110,6 +117,12 @@ export function ScanView({ bill, audit, language, t, onBillLoaded }: ScanViewPro
     { label: "Previous Dues / Adj.", printed: p.previous_dues, expected: e.previousDues },
     { label: "Advance Income Tax (7.5%)", printed: p.advance_income_tax, expected: e.advanceIncomeTax },
   ];
+
+  const comparisonRows = isFrontPageOnly
+    ? allComparisonRows.filter(
+        (r) => r.printed !== null || (r.expected !== null && Math.abs(r.expected) > 0)
+      )
+    : allComparisonRows;
 
   const complaintDraft = [
     `Subject: Bill Audit Request — Account ****${bill.account_number_last4} (${bill.billing_month})`,
@@ -273,12 +286,12 @@ export function ScanView({ bill, audit, language, t, onBillLoaded }: ScanViewPro
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={handleExplainAndSpeak}
+              onClick={handleExplain}
               disabled={explaining}
               className="inline-flex min-h-12 items-center gap-2 rounded-full bg-lcd px-5 text-sm font-semibold text-on-lcd transition-opacity hover:opacity-90 disabled:opacity-60"
             >
-              <Volume2 className="h-4 w-4 text-primary" />
-              {explaining ? t.scan.thinkingBtn : t.scan.sunoBtn}
+              <Sparkles className="h-4 w-4 text-primary" />
+              {explaining ? t.scan.thinkingBtn : "Explain Bill"}
             </button>
 
             <button
@@ -291,6 +304,15 @@ export function ScanView({ bill, audit, language, t, onBillLoaded }: ScanViewPro
             </button>
           </div>
         </div>
+
+        {isFrontPageOnly && (
+          <div className="mt-5 flex items-start gap-2.5 rounded-[18px] bg-scanner px-4 py-3 text-sm font-medium text-on-scanner">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-scanner-deep" />
+            <span>
+              Front page scanned — itemized tax breakdown is on the back of the bill. Upload the back page to audit every line.
+            </span>
+          </div>
+        )}
 
         {explanation && (
           <div className="mt-5 rounded-[20px] bg-primary-container p-5 text-sm leading-relaxed text-on-primary-container">

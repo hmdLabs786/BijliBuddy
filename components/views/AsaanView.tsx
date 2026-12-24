@@ -8,7 +8,6 @@ import {
   SlidersHorizontal,
   SunMedium,
   Phone,
-  Volume2,
   ShieldCheck,
   AlertTriangle,
   Bell,
@@ -22,7 +21,6 @@ import {
   getNextEventCountdown,
   type FeederInfo,
 } from "@/lib/mock-feeders";
-import { speakText } from "@/lib/api-client";
 import type { ExplainLanguage } from "@/lib/validation";
 import type { Translations } from "@/lib/i18n";
 import type { AppTab } from "./HomeView";
@@ -44,7 +42,6 @@ export function AsaanView({
   t,
   onNavigateAndPro,
 }: AsaanViewProps) {
-  const [playing, setPlaying] = useState(false);
   const [prepReminder, setPrepReminder] = useState(true);
   const [now, setNow] = useState<Date>(() => new Date());
 
@@ -90,17 +87,6 @@ export function AsaanView({
         ? `Pay before ${bill.due_date} to save Rs ${lateFee} in late payment charges.`
         : `Last date ${bill.due_date} se pehle bill jama karwa kar Rs ${lateFee} late fee bachayein.`;
   }, [audit.activeFilerSavingsPkr, bill.due_date, bill.units_consumed_kwh, isSafe, language, lateFee]);
-
-  const playVoice = (text: string) => {
-    speakText(text, language);
-    setPlaying(true);
-    setTimeout(() => setPlaying(false), 3800);
-  };
-
-  const fullSummarySpeech =
-    language === "ur"
-      ? `${isSafe ? "آپ کا بل محفوظ ہے" : "اس بل کا جائزہ ضروری ہے"}۔ کل رقم ${totalPkr} روپے ہے اور ${bill.units_consumed_kwh} یونٹس استعمال ہوئے ہیں۔ ${gridStatus === "OUT" ? "اس وقت لوڈشیڈنگ جاری ہے۔" : "اس وقت بجلی موجود ہے۔"} ${smartTipText}`
-      : `${isSafe ? t.asaan.billStatusSafe : t.asaan.billStatusCheck}. Total bill Rs ${totalPkr} for ${bill.units_consumed_kwh} units. ${reasonText} ${smartTipText}`;
 
   const actions: Array<{
     title: string;
@@ -215,11 +201,11 @@ export function AsaanView({
 
         <button
           type="button"
-          onClick={() => playVoice(fullSummarySpeech)}
-          className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-primary px-6 font-display text-base font-bold text-on-primary transition-transform active:scale-[0.99]"
+          onClick={() => onNavigateAndPro("scan")}
+          className="mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2.5 rounded-full bg-primary px-6 font-display text-base font-bold text-on-primary transition-transform active:scale-[0.99]"
         >
-          <Volume2 className="h-5 w-5" />
-          {playing ? t.asaan.speaking : t.asaan.sunoSummary}
+          <Camera className="h-5 w-5" />
+          {t.asaan.actScan}
         </button>
       </section>
 
@@ -386,14 +372,6 @@ export function AsaanView({
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => playVoice(smartTipText)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-xs font-bold text-on-surface shadow-card"
-        >
-          <Volume2 className="h-4 w-4 text-primary" />
-          {t.asaan.tipPlay}
-        </button>
       </section>
     </div>
   );

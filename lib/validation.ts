@@ -61,26 +61,78 @@ const RawPrintedChargesSchema = z
 
 export const ScannedBillSchema: z.ZodType<ScannedBillData> = z.object({
   utility: z.enum(UTILITY_CODES).default("KE"),
-  consumer_name_masked: z.string().trim().min(1).max(60).default("****"),
+  consumer_name_masked: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v) => (v && v.trim() ? v.trim().slice(0, 60) : "****")),
   account_number_last4: z
     .string()
-    .trim()
-    .transform((val) => val.replace(/\D/g, "").slice(-4) || "0000"),
-  feeder_name: z.string().trim().max(80).default("Unknown"),
-  tariff_category: z.string().trim().max(60).default("Residential A1-R"),
-  sanctioned_load_kw: finiteNumber.min(0).max(500).default(1),
-  billing_month: z.string().trim().max(40).default("Unknown"),
-  due_date: z.string().trim().max(40).default("Unknown"),
-  previous_reading: finiteNumber.min(0).max(10_000_000),
-  current_reading: finiteNumber.min(0).max(10_000_000),
+    .nullable()
+    .optional()
+    .transform((val) => (val ? val.replace(/\D/g, "").slice(-4) : "") || "0000"),
+  feeder_name: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v) => (v && v.trim() ? v.trim().slice(0, 80) : "Unknown")),
+  tariff_category: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v) => (v && v.trim() ? v.trim().slice(0, 60) : "Residential A1-R")),
+  sanctioned_load_kw: z
+    .number()
+    .finite()
+    .min(0)
+    .max(500)
+    .nullable()
+    .optional()
+    .transform((v) => v ?? 1),
+  billing_month: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v) => (v && v.trim() ? v.trim().slice(0, 40) : "Unknown")),
+  due_date: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v) => (v && v.trim() ? v.trim().slice(0, 40) : "Unknown")),
+  previous_reading: z
+    .number()
+    .finite()
+    .min(0)
+    .max(10_000_000)
+    .nullable()
+    .optional()
+    .transform((v) => v ?? 0),
+  current_reading: z
+    .number()
+    .finite()
+    .min(0)
+    .max(10_000_000)
+    .nullable()
+    .optional()
+    .transform((v) => v ?? 0),
   units_consumed_kwh: finiteNumber.min(0).max(50_000),
-  is_protected_printed: z.boolean().default(false),
+  is_protected_printed: z
+    .boolean()
+    .nullable()
+    .optional()
+    .transform((v) => Boolean(v)),
   previous_6_months_units: z
     .array(finiteNumber.min(0).max(50_000))
     .max(12)
-    .default([]),
+    .nullable()
+    .optional()
+    .transform((v) => v ?? []),
   printed_charges: RawPrintedChargesSchema,
-  filer_status_printed: z.enum(FILER_STATUSES).default("UNKNOWN"),
+  filer_status_printed: z
+    .enum(FILER_STATUSES)
+    .nullable()
+    .optional()
+    .transform((v) => v ?? "UNKNOWN"),
 });
 
 export const ExplainAuditPayloadSchema = z.object({

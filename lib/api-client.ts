@@ -156,19 +156,3 @@ export async function postOptimizePlan(payload: {
   }
   return data;
 }
-
-export function speakText(text: string, language: ExplainLanguage): boolean {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    return false;
-  }
-  try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = language === "ur" ? "ur-PK" : "en-PK";
-    utterance.rate = 0.95;
-    window.speechSynthesis.speak(utterance);
-    return true;
-  } catch {
-    return false;
-  }
-}

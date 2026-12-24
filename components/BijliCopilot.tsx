@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Sparkles, Send, Volume2, X } from "lucide-react";
-import { postChat, speakText } from "@/lib/api-client";
+import { Sparkles, Send, X } from "lucide-react";
+import { postChat } from "@/lib/api-client";
 import type { ExplainLanguage } from "@/lib/validation";
 
 interface ChatMessage {
@@ -110,7 +110,7 @@ export function BijliCopilot({ language, context }: BijliCopilotProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.96 }}
             transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-            className="fixed bottom-36 right-4 z-50 flex max-h-[68vh] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-[26px] bg-surface shadow-[0_18px_50px_rgba(24,24,27,0.22)] lg:bottom-22 lg:right-6"
+            className="fixed bottom-36 right-4 z-50 flex h-[540px] max-h-[80vh] w-[calc(100vw-2rem)] max-w-[420px] flex-col overflow-hidden rounded-[26px] bg-surface shadow-[0_18px_50px_rgba(24,24,27,0.22)] sm:w-[420px] lg:bottom-22 lg:right-6"
           >
             {/* Header */}
             <div className="flex items-center justify-between bg-lcd px-5 py-4 text-on-lcd">
@@ -151,14 +151,6 @@ export function BijliCopilot({ language, context }: BijliCopilotProps) {
                       <span className="rounded-full bg-surface-elevated px-2 py-0.5 text-[10px] font-bold text-on-surface-muted">
                         {m.source === "gemini" ? "Gemini AI" : "Offline Fallback"}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => speakText(m.text, language)}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold text-primary hover:underline"
-                      >
-                        <Volume2 className="h-3 w-3" />
-                        Suno
-                      </button>
                     </div>
                   )}
                 </div>
@@ -170,14 +162,14 @@ export function BijliCopilot({ language, context }: BijliCopilotProps) {
               )}
             </div>
 
-            {/* Quick Prompt Chips */}
-            <div className="flex gap-1.5 overflow-x-auto px-4 pb-2">
+            {/* Quick Prompt Chips (wrapped cleanly) */}
+            <div className="flex flex-wrap gap-1.5 px-4 pb-2.5">
               {QUICK_PROMPTS.map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => sendMessage(q)}
-                  className="shrink-0 rounded-full bg-surface-elevated px-3 py-1.5 text-[11px] font-semibold text-on-surface transition-colors hover:bg-primary-container"
+                  className="rounded-full bg-surface-elevated px-3 py-1.5 text-[11px] font-semibold text-on-surface transition-colors hover:bg-primary-container"
                 >
                   {q}
                 </button>

@@ -76,7 +76,45 @@ export const SAMPLE_BILL_HIGH_310: ScannedBillData = {
   filer_status_printed: "NON_FILER",
 };
 
+/**
+ * Genuinely Protected residential demo bill (145 kWh, all previous 6 months <= 200 kWh).
+ */
+export const SAMPLE_BILL_PROTECTED_145: ScannedBillData = {
+  utility: "KE",
+  consumer_name_masked: "F***",
+  account_number_last4: "2044",
+  feeder_name: "Bahadurabad",
+  tariff_category: "Residential A1-R",
+  sanctioned_load_kw: 1,
+  billing_month: "Aug 2025",
+  due_date: "2025-09-03",
+  previous_reading: 22100,
+  current_reading: 22245,
+  units_consumed_kwh: 145,
+  is_protected_printed: true,
+  previous_6_months_units: [128, 140, 152, 134, 148, 139],
+  printed_charges: {
+    base_energy_charge: 1639.45,
+    fixed_charge: null,
+    fca_or_ffca: 414.7,
+    qta: 173.25,
+    electricity_duty: 33.41,
+    gst: 485.24,
+    ptv_fee: 35,
+    muct_kmc: 20,
+    advance_income_tax: null,
+    fc_surcharge: 468.35,
+    previous_dues: 0,
+    late_payment_surcharge_5: 163.47,
+    late_payment_surcharge_10: 326.94,
+    total_payable_within_due_date: 3269,
+    total_payable_after_due_date: 3596,
+  },
+  filer_status_printed: "UNKNOWN",
+};
+
 export const SAMPLE_BILLS: readonly ScannedBillData[] = [
+  SAMPLE_BILL_PROTECTED_145,
   SAMPLE_BILL_SHAHEEN_179,
   SAMPLE_BILL_HIGH_310,
 ];
