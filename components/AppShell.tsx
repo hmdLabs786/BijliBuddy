@@ -434,7 +434,7 @@ export function AppShell() {
     >
       {/* Single-Row Spacious Desktop / Mobile Header */}
       <header className="sticky top-0 z-40 bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
+        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-10 xl:px-12">
           {/* Left: Brand Logo */}
           <button
             type="button"
@@ -505,7 +505,8 @@ export function AppShell() {
               onChange={handleUtilityChange}
               ariaLabel="Select utility company"
               align="right"
-              className="hidden w-20 sm:block"
+              className="hidden min-w-[96px] shrink-0 whitespace-nowrap sm:block"
+              buttonClassName="min-h-10 whitespace-nowrap px-3.5"
               options={UTILITY_CODES.map((code) => ({ value: code, label: code }))}
             />
 
@@ -575,7 +576,7 @@ export function AppShell() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-[1280px] px-5 pb-32 pt-3 sm:px-6 lg:pb-16 lg:pt-5">
+      <main className="mx-auto w-full max-w-[1440px] px-4 pb-32 pt-3 sm:px-6 lg:px-10 lg:pb-16 lg:pt-5 xl:px-12">
         {workspace.demoMode && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-warning-container px-5 py-3 text-xs font-semibold text-on-warning-container">
             <span>
