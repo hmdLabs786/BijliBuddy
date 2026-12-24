@@ -30,6 +30,7 @@ import {
 } from "@/lib/mock-feeders";
 import { speakText } from "@/lib/api-client";
 import type { ExplainLanguage } from "@/lib/validation";
+import type { Translations } from "@/lib/i18n";
 
 export type AppTab = "home" | "scan" | "meter" | "calc" | "solar";
 
@@ -38,6 +39,7 @@ interface HomeViewProps {
   audit: AuditResult;
   feeder: FeederInfo;
   language: ExplainLanguage;
+  t: Translations;
   onNavigate: (tab: AppTab) => void;
 }
 
@@ -51,7 +53,7 @@ const SEVEN_DAY_TREND = [
   { label: "Sun", units: 5.5 },
 ];
 
-export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeViewProps) {
+export function HomeView({ bill, audit, feeder, language, t, onNavigate }: HomeViewProps) {
   const [prepReminder, setPrepReminder] = useState(true);
   const [chartRange, setChartRange] = useState<"7d" | "6m">("6m");
   const [now, setNow] = useState<Date>(() => new Date());
@@ -109,12 +111,15 @@ export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeView
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-on-surface-muted">
-            Assalam-o-Alaikum · {bill.utility} ({activeFeeder.name})
+            {t.home.greeting} · {bill.utility} ({activeFeeder.name})
           </p>
           <h1 className="mt-1 font-display text-[26px] font-bold leading-8 tracking-[-0.6px] text-on-surface sm:text-[34px] sm:leading-10 sm:tracking-[-0.9px]">
             {isSafe
-              ? `Aap ka bill safe hai — Rs ${totalPkr.toLocaleString("en-US")}`
-              : `Attention — Rs ${totalPkr.toLocaleString("en-US")} (${bill.units_consumed_kwh} kWh)`}
+              ? `${t.home.safePrefix} — `
+              : `${t.home.attentionPrefix} — `}
+            <span dir="ltr" className="inline-block tabular-nums">
+              Rs {totalPkr.toLocaleString("en-US")}
+            </span>
           </h1>
         </div>
 
@@ -138,10 +143,10 @@ export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeView
               }`}
             />
             {status === "OUT"
-              ? "Power OUT"
+              ? t.status.powerOut
               : status === "PEAK"
-                ? "Peak Tariff ON"
-                : "Grid Power ON"}
+                ? t.status.peakOn
+                : t.status.powerOn}
           </span>
 
           <button
@@ -158,7 +163,7 @@ export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeView
             ) : (
               <BellOff className="h-4 w-4" />
             )}
-            <span>30-Min Prep Reminder</span>
+            <span>{t.status.prepReminder}</span>
           </button>
         </div>
       </div>
@@ -170,28 +175,43 @@ export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeView
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-white/65">
-                {bill.billing_month} · Account ****{bill.account_number_last4}
+                {bill.billing_month} · <span dir="ltr">****{bill.account_number_last4}</span>
               </p>
-              <p className="mt-2 font-display text-[38px] font-bold leading-[42px] tracking-[-1.1px] text-white sm:text-[52px] sm:leading-[56px] sm:tracking-[-1.5px] tabular-nums">
+              <p
+                dir="ltr"
+                className="mt-2 inline-block font-display text-[38px] font-bold leading-[42px] tracking-[-1.1px] text-white sm:text-[52px] sm:leading-[56px] sm:tracking-[-1.5px] tabular-nums"
+              >
                 Rs {totalPkr.toLocaleString("en-US")}
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-2 text-xs font-semibold text-white">
               <Zap className="h-3.5 w-3.5 text-primary" />
-              Due {bill.due_date} · Avoid 5% late fee
+              {t.home.duePrefix} <span dir="ltr">{bill.due_date}</span> · {t.home.avoidLate}
             </span>
           </div>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             <div className="rounded-[20px] bg-white/8 p-4">
-              <p className="text-xs font-medium text-white/65">{nextEvent.label}</p>
-              <p className="mt-1 font-display text-[32px] font-bold leading-9 tracking-[-0.8px] text-white tabular-nums">
+              <p className="text-xs font-medium text-white/65">
+                {activeFeeder.isExempt
+                  ? t.home.exemptFeeder
+                  : nextEvent.isOutNow
+                    ? t.home.powerReturnsIn
+                    : t.home.nextOutage}
+              </p>
+              <p
+                dir="ltr"
+                className="mt-1 inline-block font-display text-[32px] font-bold leading-9 tracking-[-0.8px] text-white tabular-nums"
+              >
                 {nextEvent.countdown}
               </p>
             </div>
             <div className="rounded-[20px] bg-white/8 p-4">
-              <p className="text-xs font-medium text-white/65">Late Fee Risk (1–3 days)</p>
-              <p className="mt-1 font-display text-[32px] font-bold leading-9 tracking-[-0.8px] text-primary tabular-nums">
+              <p className="text-xs font-medium text-white/65">{t.home.lateFeeRisk}</p>
+              <p
+                dir="ltr"
+                className="mt-1 inline-block font-display text-[32px] font-bold leading-9 tracking-[-0.8px] text-primary tabular-nums"
+              >
                 +Rs {Math.round(audit.latePaymentCheck.surcharge5).toLocaleString("en-US")}
               </p>
             </div>
@@ -203,11 +223,9 @@ export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeView
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-lg font-semibold text-on-surface">
-                Protected Cliff Radar
+                {t.home.radarTitle}
               </h2>
-              <p className="text-xs text-on-surface-muted">
-                200 kWh rolling 6-month shield
-              </p>
+              <p className="text-xs text-on-surface-muted">{t.home.radarSub}</p>
             </div>
             <span
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold ${
@@ -221,7 +239,7 @@ export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeView
               ) : (
                 <AlertTriangle className="h-3.5 w-3.5 text-danger" />
               )}
-              {isSafe ? "Protected" : "Unprotected"}
+              {isSafe ? t.status.protected : t.status.unprotected}
             </span>
           </div>
 
@@ -245,16 +263,19 @@ export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeView
               />
             </svg>
             <div className="-mt-12 text-center">
-              <p className="font-display text-[32px] font-bold leading-9 text-on-surface tabular-nums">
+              <p
+                dir="ltr"
+                className="font-display text-[32px] font-bold leading-9 text-on-surface tabular-nums"
+              >
                 {bill.units_consumed_kwh} / 200
               </p>
-              <p className="text-xs font-medium text-on-surface-muted">kWh this cycle</p>
+              <p className="text-xs font-medium text-on-surface-muted">{t.home.kwhThisCycle}</p>
             </div>
           </div>
 
           {/* Segmented Bar */}
           <div className="space-y-2">
-            <div className="grid grid-cols-10 gap-1.5">
+            <div className="grid grid-cols-10 gap-1.5" dir="ltr">
               {Array.from({ length: 10 }).map((_, idx) => {
                 const filled = idx < Math.ceil(protectedPct / 10);
                 return (
@@ -273,10 +294,10 @@ export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeView
             </div>
             <p className="text-xs text-on-surface-muted">
               {isSafe
-                ? `${remainingToCliff} kWh headroom left before losing Protected discount.`
+                ? t.home.headroomText(remainingToCliff)
                 : audit.protectedBrokenByUnits
-                  ? `Prior spike of ${audit.protectedBrokenByUnits} kWh broke your 6-month shield.`
-                  : "Exceeded 200 kWh Protected threshold."}
+                  ? t.home.spikeText(audit.protectedBrokenByUnits)
+                  : t.home.exceededText}
             </p>
           </div>
         </section>
@@ -287,46 +308,46 @@ export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeView
         <button
           type="button"
           onClick={() => onNavigate("scan")}
-          className="card-surface flex min-h-24 flex-col items-start justify-between p-5 text-left transition-transform hover:-translate-y-0.5"
+          className="card-surface flex min-h-24 flex-col items-start justify-between p-5 text-start transition-transform hover:-translate-y-0.5"
         >
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-container text-on-primary-container">
             <Camera className="h-5 w-5 text-primary" />
           </span>
           <span className="mt-3 font-display text-base font-semibold text-on-surface">
-            Scan Bill
+            {t.home.quickScan}
           </span>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate("meter")}
-          className="card-surface flex min-h-24 flex-col items-start justify-between p-5 text-left transition-transform hover:-translate-y-0.5"
+          className="card-surface flex min-h-24 flex-col items-start justify-between p-5 text-start transition-transform hover:-translate-y-0.5"
         >
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-scanner text-on-scanner">
             <Gauge className="h-5 w-5 text-scanner-deep" />
           </span>
           <span className="mt-3 font-display text-base font-semibold text-on-surface">
-            Check Meter
+            {t.home.quickMeter}
           </span>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate("meter")}
-          className="card-surface flex min-h-24 flex-col items-start justify-between p-5 text-left transition-transform hover:-translate-y-0.5"
+          className="card-surface flex min-h-24 flex-col items-start justify-between p-5 text-start transition-transform hover:-translate-y-0.5"
         >
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-safe-container text-on-safe-container">
             <Split className="h-5 w-5 text-safe" />
           </span>
           <span className="mt-3 font-display text-base font-semibold text-on-surface">
-            Split Bill
+            {t.home.quickSplit}
           </span>
         </button>
 
         <button
           type="button"
           onClick={handleVoiceReadout}
-          className={`flex min-h-24 flex-col items-start justify-between rounded-[24px] p-5 text-left shadow-card transition-all hover:-translate-y-0.5 ${
+          className={`flex min-h-24 flex-col items-start justify-between rounded-[24px] p-5 text-start shadow-card transition-all hover:-translate-y-0.5 ${
             voiceActive ? "bg-primary text-on-primary" : "bg-surface text-on-surface"
           }`}
         >
@@ -338,7 +359,7 @@ export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeView
             <Volume2 className={`h-5 w-5 ${voiceActive ? "text-on-primary" : "text-warning"}`} />
           </span>
           <span className="mt-3 font-display text-base font-semibold">
-            {voiceActive ? "Speaking…" : "Suno Voice"}
+            {voiceActive ? t.home.speaking : t.home.quickVoice}
           </span>
         </button>
       </div>
@@ -348,12 +369,10 @@ export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeView
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-lg font-semibold text-on-surface">
-              Consumption Trend
+              {t.home.trendTitle}
             </h2>
             <p className="text-sm text-on-surface-muted">
-              {chartRange === "6m"
-                ? "Monthly kWh vs 200-unit Protected limit"
-                : "Daily estimated kWh usage (last 7 days)"}
+              {chartRange === "6m" ? t.home.trendSub6m : t.home.trendSub7d}
             </p>
           </div>
           <div className="inline-flex rounded-full bg-surface-elevated p-1">
@@ -366,7 +385,7 @@ export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeView
                   : "text-on-surface-muted hover:text-on-surface"
               }`}
             >
-              7-Day
+              {t.home.range7d}
             </button>
             <button
               type="button"
@@ -377,12 +396,12 @@ export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeView
                   : "text-on-surface-muted hover:text-on-surface"
               }`}
             >
-              6-Month
+              {t.home.range6m}
             </button>
           </div>
         </div>
 
-        <div className="h-64 w-full">
+        <div className="h-64 w-full" dir="ltr">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
               <defs>
@@ -417,7 +436,7 @@ export function HomeView({ bill, audit, feeder, language, onNavigate }: HomeView
                   stroke="#16A34A"
                   strokeDasharray="6 4"
                   label={{
-                    value: "200 kWh Shield",
+                    value: t.home.shieldLabel,
                     position: "insideTopRight",
                     fill: "#14532D",
                     fontSize: 11,

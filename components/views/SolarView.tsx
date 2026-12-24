@@ -23,14 +23,16 @@ import {
   KARACHI_FEEDERS,
   type FeederInfo,
 } from "@/lib/mock-feeders";
+import type { Translations } from "@/lib/i18n";
 
 interface SolarViewProps {
   bill: ScannedBillData;
   feeder: FeederInfo;
+  t: Translations;
   onSelectFeeder: (feeder: FeederInfo) => void;
 }
 
-export function SolarView({ bill, feeder, onSelectFeeder }: SolarViewProps) {
+export function SolarView({ bill, feeder, t, onSelectFeeder }: SolarViewProps) {
   const [includeUpsCost, setIncludeUpsCost] = useState(false);
 
   const timeline = useMemo(() => buildHourlyTimeline(feeder), [feeder]);
@@ -52,11 +54,9 @@ export function SolarView({ bill, feeder, onSelectFeeder }: SolarViewProps) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-[26px] font-bold tracking-[-0.6px] text-on-surface sm:text-[34px]">
-            Outage Schedule, Peak Hours & Solar ROI
+            {t.solar.title}
           </h1>
-          <p className="text-sm text-on-surface-muted">
-            24-hour feeder timeline and 5 kW rooftop solar payback estimate.
-          </p>
+          <p className="text-sm text-on-surface-muted">{t.solar.subtitle}</p>
         </div>
 
         <select
@@ -80,12 +80,10 @@ export function SolarView({ bill, feeder, onSelectFeeder }: SolarViewProps) {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-primary-container px-6 py-4 text-on-primary-container">
         <div className="flex items-center gap-3">
           <Clock className="h-5 w-5 text-primary" />
-          <p className="text-sm font-semibold">
-            Peak Hours: 6:00 PM – 10:00 PM · Avoid running AC, iron, or water motor during peak tariff.
-          </p>
+          <p className="text-sm font-semibold">{t.solar.peakStrip}</p>
         </div>
         <span className="rounded-full bg-primary px-3.5 py-1 text-xs font-bold text-on-primary">
-          Peak Tariff
+          {t.solar.peakBadge}
         </span>
       </div>
 
@@ -94,23 +92,23 @@ export function SolarView({ bill, feeder, onSelectFeeder }: SolarViewProps) {
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-bold text-on-surface">
-              24-Hour Timeline · {feeder.name} ({feeder.zone})
+              {t.solar.timelineTitle} · {feeder.name} ({feeder.zone})
             </h2>
             <p className="text-xs text-on-surface-muted">
               {feeder.isExempt
-                ? "Load-shedding exempt feeder (24/7 grid supply)."
+                ? t.solar.exemptSub
                 : feeder.outageWindows.map((w) => w.label).join("  ·  ")}
             </p>
           </div>
           <div className="flex items-center gap-4 text-xs font-semibold text-on-surface-muted">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-safe" /> ON
+              <span className="h-2.5 w-2.5 rounded-full bg-safe" /> {t.solar.legendOn}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-primary" /> Peak
+              <span className="h-2.5 w-2.5 rounded-full bg-primary" /> {t.solar.legendPeak}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-danger" /> Outage
+              <span className="h-2.5 w-2.5 rounded-full bg-danger" /> {t.solar.legendOut}
             </span>
           </div>
         </div>
@@ -164,15 +162,15 @@ export function SolarView({ bill, feeder, onSelectFeeder }: SolarViewProps) {
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 rounded-full bg-surface-elevated px-3.5 py-1.5 text-xs font-semibold text-on-surface">
                 <Zap className="h-3.5 w-3.5 text-danger" />
-                Current Grid Spend
+                {t.solar.gridSpend}
               </span>
             </div>
-            <p className="mt-4 font-display text-[40px] font-bold leading-none text-on-surface tabular-nums">
+            <p dir="ltr" className="mt-4 inline-block font-display text-[40px] font-bold leading-none text-on-surface tabular-nums">
               Rs {effectiveMonthlySpend.toLocaleString("en-US")}
               <span className="ml-1 text-base font-medium text-on-surface-muted">/mo</span>
             </p>
             <p className="mt-2 text-sm text-on-surface-muted tabular-nums">
-              Annual spend: Rs {(effectiveMonthlySpend * 12).toLocaleString("en-US")}
+              {t.solar.annualSpend}: <span dir="ltr">Rs {(effectiveMonthlySpend * 12).toLocaleString("en-US")}</span>
             </p>
           </div>
 
@@ -187,7 +185,7 @@ export function SolarView({ bill, feeder, onSelectFeeder }: SolarViewProps) {
           >
             <span className="inline-flex items-center gap-2">
               <BatteryCharging className="h-4 w-4" />
-              Include UPS / Generator Cost (+Rs 3,500/mo)
+              {t.solar.upsToggle}
             </span>
             <span>{includeUpsCost ? "ON" : "OFF"}</span>
           </button>
@@ -197,14 +195,14 @@ export function SolarView({ bill, feeder, onSelectFeeder }: SolarViewProps) {
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 rounded-full bg-surface/80 px-3.5 py-1.5 text-xs font-semibold text-on-safe-container">
               <Sun className="h-3.5 w-3.5 text-safe" />
-              5 kW Rooftop Solar (On-Grid)
+              {t.solar.solarTitle}
             </span>
           </div>
-          <p className="mt-4 font-display text-[40px] font-bold leading-none text-on-safe-container tabular-nums">
+          <p dir="ltr" className="mt-4 inline-block font-display text-[40px] font-bold leading-none text-on-safe-container tabular-nums">
             {solar.paybackYearsMin.toFixed(1)}–{solar.paybackYearsMax.toFixed(1)} yrs
           </p>
           <p className="mt-2 text-sm font-medium text-on-safe-container/85 tabular-nums">
-            Saves ~Rs {solar.estimatedMonthlySavingsPkr.toLocaleString("en-US")}/mo · System Rs 700k–1.1M (no battery)
+            <span dir="ltr">~Rs {solar.estimatedMonthlySavingsPkr.toLocaleString("en-US")}/mo</span> · <span dir="ltr">Rs 700k–1.1M</span>
           </p>
           <p className="mt-4 rounded-[18px] bg-surface/70 p-3.5 text-xs leading-relaxed text-on-safe-container">
             {solar.notes}
@@ -223,11 +221,11 @@ export function SolarView({ bill, feeder, onSelectFeeder }: SolarViewProps) {
               <Phone className="h-5 w-5" />
             </span>
             <div>
-              <p className="font-display text-base font-bold text-on-surface">118 Helpline</p>
-              <p className="text-xs text-on-surface-muted">Tap to call power complaint desk</p>
+              <p className="font-display text-base font-bold text-on-surface">{t.solar.helplineTitle}</p>
+              <p className="text-xs text-on-surface-muted">{t.solar.helplineSub}</p>
             </div>
           </div>
-          <span className="text-sm font-bold text-danger tabular-nums">tel:118</span>
+          <span dir="ltr" className="text-sm font-bold text-danger tabular-nums">tel:118</span>
         </a>
 
         <div className="card-surface flex min-h-16 items-center justify-between p-5">
@@ -236,10 +234,8 @@ export function SolarView({ bill, feeder, onSelectFeeder }: SolarViewProps) {
               <MessageSquareText className="h-5 w-5" />
             </span>
             <div>
-              <p className="font-display text-base font-bold text-on-surface">8119 Free SMS Alerts</p>
-              <p className="text-xs text-on-surface-muted">
-                Text your Account # to <strong>8119</strong> for outage updates
-              </p>
+              <p className="font-display text-base font-bold text-on-surface">{t.solar.smsTitle}</p>
+              <p className="text-xs text-on-surface-muted">{t.solar.smsSub}</p>
             </div>
           </div>
         </div>

@@ -18,9 +18,11 @@ import {
   estimateMonthlyBill,
   type UtilityCode,
 } from "@/lib/tariff-engine";
+import type { Translations } from "@/lib/i18n";
 
 interface CalcViewProps {
   utility: UtilityCode;
+  t: Translations;
 }
 
 interface ApplianceItem {
@@ -60,7 +62,7 @@ function renderIcon(kind: ApplianceItem["icon"]) {
   }
 }
 
-export function CalcView({ utility }: CalcViewProps) {
+export function CalcView({ utility, t }: CalcViewProps) {
   const [items, setItems] = useState<ApplianceItem[]>(INITIAL_APPLIANCES);
 
   const updateItem = (id: string, patch: Partial<Pick<ApplianceItem, "qty" | "hoursPerDay">>) => {
@@ -116,11 +118,9 @@ export function CalcView({ utility }: CalcViewProps) {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-[26px] font-bold tracking-[-0.6px] text-on-surface sm:text-[34px]">
-          Appliance Calculator & Slab Cliff Simulator
+          {t.calc.title}
         </h1>
-        <p className="text-sm text-on-surface-muted">
-          Adjust daily hours to stay safely below the next {utility} tariff cliff.
-        </p>
+        <p className="text-sm text-on-surface-muted">{t.calc.subtitle}</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
@@ -201,22 +201,25 @@ export function CalcView({ utility }: CalcViewProps) {
         <aside className="space-y-4 lg:col-span-5">
           <div className="rounded-[28px] bg-lcd p-7 text-on-lcd shadow-dock lg:sticky lg:top-24">
             <p className="text-xs font-semibold uppercase tracking-wide text-white/60">
-              Projected Monthly Bill · {estimate.category}
+              {t.calc.projectedBill} · {estimate.category}
             </p>
-            <p className="mt-2 font-display text-[44px] font-bold leading-none tracking-[-1.2px] text-white tabular-nums">
+            <p
+              dir="ltr"
+              className="mt-2 inline-block font-display text-[44px] font-bold leading-none tracking-[-1.2px] text-white tabular-nums"
+            >
               Rs {estimate.totalPayableWithinDueDate.toLocaleString("en-US")}
             </p>
 
             <div className="mt-6 grid grid-cols-2 gap-3">
               <div className="rounded-[18px] bg-white/8 p-4">
-                <p className="text-xs text-white/60">Monthly Units</p>
-                <p className="mt-1 font-display text-2xl font-bold text-white tabular-nums">
+                <p className="text-xs text-white/60">{t.calc.monthlyUnits}</p>
+                <p dir="ltr" className="mt-1 font-display text-2xl font-bold text-white tabular-nums">
                   {monthlyUnits} kWh
                 </p>
               </div>
               <div className="rounded-[18px] bg-white/8 p-4">
-                <p className="text-xs text-white/60">Avg Rate</p>
-                <p className="mt-1 font-display text-2xl font-bold text-primary tabular-nums">
+                <p className="text-xs text-white/60">{t.calc.avgRate}</p>
+                <p dir="ltr" className="mt-1 font-display text-2xl font-bold text-primary tabular-nums">
                   Rs {avgRate.toFixed(1)}
                 </p>
               </div>

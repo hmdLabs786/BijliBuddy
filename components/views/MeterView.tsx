@@ -6,12 +6,14 @@ import {
   calculateKirayedarSplit,
   type ScannedBillData,
 } from "@/lib/tariff-engine";
+import type { Translations } from "@/lib/i18n";
 
 interface MeterViewProps {
   bill: ScannedBillData;
+  t: Translations;
 }
 
-export function MeterView({ bill }: MeterViewProps) {
+export function MeterView({ bill, t }: MeterViewProps) {
   const [todayReading, setTodayReading] = useState<string>(
     String(bill.previous_reading + 110)
   );
@@ -61,11 +63,9 @@ export function MeterView({ bill }: MeterViewProps) {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-[26px] font-bold tracking-[-0.6px] text-on-surface sm:text-[34px]">
-          Live Meter Check & Kirayedar Splitter
+          {t.meter.title}
         </h1>
-        <p className="text-sm text-on-surface-muted">
-          Track mid-month pace against 200 kWh and split shared bills fairly.
-        </p>
+        <p className="text-sm text-on-surface-muted">{t.meter.subtitle}</p>
       </div>
 
       {/* Live Meter Pace Check */}
@@ -77,10 +77,10 @@ export function MeterView({ bill }: MeterViewProps) {
             </span>
             <div>
               <h2 className="font-display text-lg font-bold text-on-surface">
-                Live Meter Pace Check
+                {t.meter.paceTitle}
               </h2>
               <p className="text-xs text-on-surface-muted tabular-nums">
-                Last printed reading: {bill.previous_reading.toLocaleString("en-US")}
+                {t.meter.lastReading}: <span dir="ltr">{bill.previous_reading.toLocaleString("en-US")}</span>
               </p>
             </div>
           </div>
@@ -97,7 +97,7 @@ export function MeterView({ bill }: MeterViewProps) {
             ) : (
               <AlertTriangle className="h-3.5 w-3.5 text-danger" />
             )}
-            {pace.isSafe ? "On track for Protected" : "Risk of breaking 200 kWh"}
+            {pace.isSafe ? t.meter.onTrack : t.meter.atRisk}
           </span>
         </div>
 
@@ -221,12 +221,12 @@ export function MeterView({ bill }: MeterViewProps) {
                 {/* Ground Floor — Charcoal Card */}
                 <div className="rounded-[24px] bg-lcd p-6 text-on-lcd shadow-dock">
                   <p className="text-xs font-semibold uppercase tracking-wide text-white/65">
-                    Ground / Main Floor
+                    {t.meter.groundFloor}
                   </p>
-                  <p className="mt-2 font-display text-[36px] font-bold leading-none text-white tabular-nums">
+                  <p dir="ltr" className="mt-2 inline-block font-display text-[36px] font-bold leading-none text-white tabular-nums">
                     Rs {splitResult.data.mainSharePkr.toLocaleString("en-US")}
                   </p>
-                  <p className="mt-2 text-sm text-white/75 tabular-nums">
+                  <p dir="ltr" className="mt-2 text-sm text-white/75 tabular-nums">
                     {splitResult.data.mainUnits} kWh ({splitResult.data.mainPercent.toFixed(1)}%)
                   </p>
                 </div>
@@ -234,12 +234,12 @@ export function MeterView({ bill }: MeterViewProps) {
                 {/* Upper Floor — Soft Mint Card */}
                 <div className="rounded-[24px] bg-safe-container p-6 text-on-safe-container">
                   <p className="text-xs font-semibold uppercase tracking-wide text-on-safe-container/75">
-                    Upper / Sub-Meter Floor
+                    {t.meter.upperFloor}
                   </p>
-                  <p className="mt-2 font-display text-[36px] font-bold leading-none text-on-safe-container tabular-nums">
+                  <p dir="ltr" className="mt-2 inline-block font-display text-[36px] font-bold leading-none text-on-safe-container tabular-nums">
                     Rs {splitResult.data.subSharePkr.toLocaleString("en-US")}
                   </p>
-                  <p className="mt-2 text-sm text-on-safe-container/80 tabular-nums">
+                  <p dir="ltr" className="mt-2 text-sm text-on-safe-container/80 tabular-nums">
                     {splitResult.data.subUnits} kWh ({splitResult.data.subPercent.toFixed(1)}%)
                   </p>
                 </div>
@@ -247,11 +247,11 @@ export function MeterView({ bill }: MeterViewProps) {
 
               <div className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-surface-elevated p-4">
                 <p className="text-sm text-on-surface-muted tabular-nums">
-                  Effective blended rate:{" "}
-                  <strong className="text-on-surface">
+                  {t.meter.blendedRate}:{" "}
+                  <strong dir="ltr" className="text-on-surface">
                     Rs {splitResult.data.ratePerUnitEffective.toFixed(2)} / unit
                   </strong>{" "}
-                  ({splitResult.data.totalUnits} kWh total)
+                  (<span dir="ltr">{splitResult.data.totalUnits} kWh</span>)
                 </p>
                 <a
                   href={whatsappHref}
@@ -260,7 +260,7 @@ export function MeterView({ bill }: MeterViewProps) {
                   className="inline-flex min-h-12 items-center gap-2 rounded-full bg-safe px-6 text-sm font-semibold text-white transition-opacity hover:opacity-90"
                 >
                   <Share2 className="h-4 w-4" />
-                  Share WhatsApp Receipt
+                  {t.meter.shareWhatsapp}
                 </a>
               </div>
             </div>

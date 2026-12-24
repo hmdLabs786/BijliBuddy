@@ -21,15 +21,17 @@ import {
 import { SAMPLE_BILL_HIGH_310, SAMPLE_BILL_SHAHEEN_179 } from "@/lib/sample-bills";
 import { postExplainAudit, postScanBill, speakText } from "@/lib/api-client";
 import type { ExplainLanguage } from "@/lib/validation";
+import type { Translations } from "@/lib/i18n";
 
 interface ScanViewProps {
   bill: ScannedBillData;
   audit: AuditResult;
   language: ExplainLanguage;
+  t: Translations;
   onBillLoaded: (scanned: ScannedBillData, audit: AuditResult) => void;
 }
 
-export function ScanView({ bill, audit, language, onBillLoaded }: ScanViewProps) {
+export function ScanView({ bill, audit, language, t, onBillLoaded }: ScanViewProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -139,16 +141,14 @@ export function ScanView({ bill, audit, language, onBillLoaded }: ScanViewProps)
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-[26px] font-bold tracking-[-0.6px] text-on-surface sm:text-[34px]">
-            AI Bill Scanner & Auditor
+            {t.scan.title}
           </h1>
-          <p className="text-sm text-on-surface-muted">
-            Zero-storage OCR check + deterministic Pakistan slab audit
-          </p>
+          <p className="text-sm text-on-surface-muted">{t.scan.subtitle}</p>
         </div>
 
         <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-safe-container px-4 text-xs font-semibold text-on-safe-container">
           <ShieldCheck className="h-4 w-4 text-safe" />
-          Zero-Storage · In-Memory Only
+          {t.scan.zeroStorage}
         </span>
       </div>
 
@@ -164,10 +164,10 @@ export function ScanView({ bill, audit, language, onBillLoaded }: ScanViewProps)
               <Camera className="h-7 w-7" />
             </span>
             <h2 className="mt-4 font-display text-xl font-bold text-on-surface">
-              {scanning ? "Scanning bill securely…" : "Snap or upload your electricity bill"}
+              {scanning ? t.scan.scanningTitle : t.scan.uploadTitle}
             </h2>
             <p className="mt-1 max-w-md text-sm text-on-surface-muted">
-              Supports K-Electric, LESCO, IESCO, MEPCO, HESCO, SEPCO, and PESCO (JPG, PNG, WebP · max 4 MB).
+              {t.scan.uploadSub}
             </p>
 
             <input
@@ -186,7 +186,7 @@ export function ScanView({ bill, audit, language, onBillLoaded }: ScanViewProps)
                 className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-on-primary transition-opacity hover:opacity-90 disabled:opacity-60"
               >
                 <Upload className="h-4 w-4" />
-                {scanning ? "Auditing…" : "Upload Bill Photo"}
+                {scanning ? t.scan.auditingBtn : t.scan.uploadBtn}
               </button>
             </div>
 
@@ -203,27 +203,25 @@ export function ScanView({ bill, audit, language, onBillLoaded }: ScanViewProps)
         <section className="card-surface flex flex-col justify-between p-7 lg:col-span-5">
           <div>
             <h2 className="font-display text-lg font-semibold text-on-surface">
-              Try Offline Demo Bills
+              {t.scan.demoTitle}
             </h2>
-            <p className="mt-1 text-sm text-on-surface-muted">
-              Instant deterministic audit without camera or API key.
-            </p>
+            <p className="mt-1 text-sm text-on-surface-muted">{t.scan.demoSub}</p>
 
             <div className="mt-5 space-y-3">
               <button
                 type="button"
                 onClick={() => loadSample(SAMPLE_BILL_SHAHEEN_179)}
-                className="flex min-h-16 w-full items-center justify-between rounded-[20px] bg-surface-elevated p-4 text-left transition-colors hover:bg-primary-container"
+                className="flex min-h-16 w-full items-center justify-between rounded-[20px] bg-surface-elevated p-4 text-start transition-colors hover:bg-primary-container"
               >
                 <div>
                   <p className="font-display text-sm font-bold text-on-surface">
-                    Try Shaheen 179 Sample
+                    Shaheen 179 Sample
                   </p>
                   <p className="text-xs text-on-surface-muted">
-                    KE · Prior 256 kWh spike broke Protected status
+                    KE · Prior 256 kWh spike broke Protected
                   </p>
                 </div>
-                <span className="font-display text-sm font-bold text-on-surface tabular-nums">
+                <span dir="ltr" className="font-display text-sm font-bold text-on-surface tabular-nums">
                   Rs 6,591
                 </span>
               </button>
@@ -231,17 +229,17 @@ export function ScanView({ bill, audit, language, onBillLoaded }: ScanViewProps)
               <button
                 type="button"
                 onClick={() => loadSample(SAMPLE_BILL_HIGH_310)}
-                className="flex min-h-16 w-full items-center justify-between rounded-[20px] bg-surface-elevated p-4 text-left transition-colors hover:bg-primary-container"
+                className="flex min-h-16 w-full items-center justify-between rounded-[20px] bg-surface-elevated p-4 text-start transition-colors hover:bg-primary-container"
               >
                 <div>
                   <p className="font-display text-sm font-bold text-on-surface">
-                    Try High-Bill 310 Sample
+                    High-Bill 310 Sample
                   </p>
                   <p className="text-xs text-on-surface-muted">
-                    KE · 300→301 slab jump & 7.5% AIT Non-Filer tip
+                    KE · 300→301 jump & 7.5% AIT Non-Filer
                   </p>
                 </div>
-                <span className="font-display text-sm font-bold text-on-surface tabular-nums">
+                <span dir="ltr" className="font-display text-sm font-bold text-on-surface tabular-nums">
                   Rs 27,418
                 </span>
               </button>
@@ -249,8 +247,8 @@ export function ScanView({ bill, audit, language, onBillLoaded }: ScanViewProps)
           </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-[18px] bg-surface-elevated px-4 py-3 text-xs text-on-surface-muted">
-            <span>Masked Account</span>
-            <span className="font-semibold text-on-surface tabular-nums">
+            <span>{t.scan.maskedAccount}</span>
+            <span dir="ltr" className="font-semibold text-on-surface tabular-nums">
               {bill.consumer_name_masked} · ****{bill.account_number_last4}
             </span>
           </div>
@@ -262,12 +260,12 @@ export function ScanView({ bill, audit, language, onBillLoaded }: ScanViewProps)
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="font-display text-xl font-bold text-on-surface">
-              Audit Result · {bill.billing_month}
+              {t.scan.auditTitle} · {bill.billing_month}
             </h2>
             {audit.activeFilerSavingsPkr > 0 && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-safe-container px-3.5 py-1.5 text-xs font-semibold text-on-safe-container">
                 <Sparkles className="h-3.5 w-3.5 text-safe" />
-                Save ~Rs {Math.round(audit.activeFilerSavingsPkr).toLocaleString("en-US")} as Active Filer
+                Save ~Rs {Math.round(audit.activeFilerSavingsPkr).toLocaleString("en-US")} (Active Filer)
               </span>
             )}
           </div>
@@ -280,7 +278,7 @@ export function ScanView({ bill, audit, language, onBillLoaded }: ScanViewProps)
               className="inline-flex min-h-12 items-center gap-2 rounded-full bg-lcd px-5 text-sm font-semibold text-on-lcd transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               <Volume2 className="h-4 w-4 text-primary" />
-              {explaining ? "Thinking…" : "Suno"}
+              {explaining ? t.scan.thinkingBtn : t.scan.sunoBtn}
             </button>
 
             <button
@@ -289,7 +287,7 @@ export function ScanView({ bill, audit, language, onBillLoaded }: ScanViewProps)
               className="inline-flex min-h-12 items-center gap-2 rounded-full bg-surface-elevated px-5 text-sm font-semibold text-on-surface transition-colors hover:bg-danger-container hover:text-on-danger-container"
             >
               <FileWarning className="h-4 w-4" />
-              Draft 118 / NEPRA Complaint
+              {t.scan.complaintBtn}
             </button>
           </div>
         </div>
