@@ -70,6 +70,10 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   html,
   body {
     background-color: var(--color-background);
@@ -85,6 +89,30 @@
   h4 {
     font-family: var(--font-display);
   }
+}
+
+/* Custom thin themed scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d6d1c7 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #d6d1c7;
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #ff5a1f;
 }
 
 @utility tabular-nums {

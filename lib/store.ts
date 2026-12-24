@@ -58,6 +58,34 @@ export interface MeterReadingRecord {
   source: "manual" | "photo";
 }
 
+export interface AuthUser {
+  name: string;
+  email: string;
+  roleLabel: string;
+}
+
+export interface LocalUserAccount extends AuthUser {
+  password: string; // Demo-grade localStorage only — not production encryption
+  sampleKey?: "shaheen179" | "high310";
+}
+
+export const JUDGE_DEMO_ACCOUNTS: readonly LocalUserAccount[] = [
+  {
+    name: "Amina & Family",
+    email: "demo.family@bijlibuddy.pk",
+    password: "Bijli@123",
+    roleLabel: "Protected Family · Karachi",
+    sampleKey: "shaheen179",
+  },
+  {
+    name: "Saeed Ahmed",
+    email: "demo.highbill@bijlibuddy.pk",
+    password: "Bijli@123",
+    roleLabel: "High-Bill Non-Filer · 310 kWh",
+    sampleKey: "high310",
+  },
+];
+
 export interface WorkspaceState {
   version: 1;
   activeHomeId: string;
@@ -66,6 +94,9 @@ export interface WorkspaceState {
   meterReadings: MeterReadingRecord[];
   demoMode: boolean;
   solarSource: "bill" | "calc";
+  onboardingCompleted: boolean;
+  currentUser: AuthUser | null;
+  users: LocalUserAccount[];
 }
 
 export const DEFAULT_APPLIANCES: ApplianceItem[] = [
@@ -150,6 +181,9 @@ export function createDefaultWorkspace(): WorkspaceState {
     meterReadings: [],
     demoMode: true,
     solarSource: "bill",
+    onboardingCompleted: false,
+    currentUser: null,
+    users: JUDGE_DEMO_ACCOUNTS.map((u) => ({ ...u })),
   };
 }
 
@@ -170,6 +204,13 @@ export function loadWorkspace(): WorkspaceState {
       return createDefaultWorkspace();
     }
     const activeExists = parsed.profiles.some((p) => p.id === parsed.activeHomeId);
+    const existingUsers = Array.isArray(parsed.users) ? parsed.users : [];
+    const mergedUsers: LocalUserAccount[] = [...existingUsers];
+    for (const demo of JUDGE_DEMO_ACCOUNTS) {
+      if (!mergedUsers.some((u) => u.email.toLowerCase() === demo.email.toLowerCase())) {
+        mergedUsers.push({ ...demo });
+      }
+    }
     return {
       version: 1,
       activeHomeId: activeExists ? parsed.activeHomeId : parsed.profiles[0].id,
@@ -178,6 +219,9 @@ export function loadWorkspace(): WorkspaceState {
       meterReadings: Array.isArray(parsed.meterReadings) ? parsed.meterReadings : [],
       demoMode: typeof parsed.demoMode === "boolean" ? parsed.demoMode : false,
       solarSource: parsed.solarSource === "calc" ? "calc" : "bill",
+      onboardingCompleted: Boolean(parsed.onboardingCompleted),
+      currentUser: parsed.currentUser ?? null,
+      users: mergedUsers,
     };
   } catch {
     return createDefaultWorkspace();

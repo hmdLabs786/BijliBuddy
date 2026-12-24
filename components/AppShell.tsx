@@ -16,6 +16,8 @@ import {
   Download,
   RotateCcw,
   BookmarkCheck,
+  LogOut,
+  User,
 } from "lucide-react";
 import {
   auditScannedBill,
@@ -24,7 +26,7 @@ import {
   type ScannedBillData,
   type UtilityCode,
 } from "@/lib/tariff-engine";
-import { SAMPLE_BILL_SHAHEEN_179 } from "@/lib/sample-bills";
+import { SAMPLE_BILL_HIGH_310, SAMPLE_BILL_SHAHEEN_179 } from "@/lib/sample-bills";
 import { findFeederByName, KARACHI_FEEDERS, type FeederInfo } from "@/lib/mock-feeders";
 import { UTILITY_CODES, type ExplainLanguage } from "@/lib/validation";
 import { getTranslations } from "@/lib/i18n";
@@ -38,10 +40,15 @@ import {
   saveWorkspace,
   STORAGE_KEY,
   type ApplianceItem,
+  type AuthUser,
   type HomeProfile,
+  type LocalUserAccount,
   type SavedBillRecord,
   type WorkspaceState,
 } from "@/lib/store";
+import { ThemedSelect } from "./ui/ThemedSelect";
+import { AuthFlow } from "./AuthFlow";
+import { BijliCopilot } from "./BijliCopilot";
 import { HomeView, type AppTab } from "./views/HomeView";
 import { ScanView } from "./views/ScanView";
 import { AsaanView } from "./views/AsaanView";
@@ -73,6 +80,7 @@ export function AppShell() {
     createDefaultWorkspace()
   );
   const [hydrated, setHydrated] = useState(false);
+  const [guestMode, setGuestMode] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AppTab>("home");
   const [mode, setMode] = useState<"pro" | "asaan">("pro");
@@ -85,7 +93,6 @@ export function AppShell() {
   const [newHomeUtility, setNewHomeUtility] = useState<UtilityCode>("KE");
   const [newHomeFeeder, setNewHomeFeeder] = useState<string>(KARACHI_FEEDERS[0].name);
 
-  // Hydrate from localStorage on mount & listen for cross-tab changes
   useEffect(() => {
     setWorkspace(loadWorkspace());
     setHydrated(true);
@@ -99,7 +106,6 @@ export function AppShell() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  // Persist changes to localStorage after hydration
   useEffect(() => {
     if (!hydrated) return;
     saveWorkspace(workspace);
@@ -181,6 +187,68 @@ export function AppShell() {
           : p
       ),
     }));
+  };
+
+  const handleAuthenticate = (
+    user: AuthUser,
+    options?: { loadSample?: "shaheen179" | "high310"; newAccount?: LocalUserAccount }
+  ) => {
+    const sample =
+      options?.loadSample === "high310"
+        ? SAMPLE_BILL_HIGH_310
+        : options?.loadSample === "shaheen179"
+          ? SAMPLE_BILL_SHAHEEN_179
+          : null;
+
+    setWorkspace((prev) => {
+      let nextBills = prev.savedBills;
+      let nextProfiles = prev.profiles;
+      if (sample) {
+        const computed = auditScannedBill(sample);
+        const rec: SavedBillRecord = {
+          id: generateId("bill"),
+          homeId: prev.activeHomeId,
+          savedAt: new Date().toISOString(),
+          billingMonth: sample.billing_month,
+          utility: sample.utility,
+          units: sample.units_consumed_kwh,
+          printedTotalPkr: Math.round(
+            sample.printed_charges.total_payable_within_due_date
+          ),
+          auditedTotalPkr: Math.round(
+            computed.expectedEstimate.totalPayableWithinDueDate
+          ),
+          isSample: true,
+          scanned: sample,
+          audit: computed,
+        };
+        nextBills = [rec, ...prev.savedBills.filter((b) => !b.isSample)];
+        nextProfiles = prev.profiles.map((p) =>
+          p.id === prev.activeHomeId
+            ? { ...p, utility: sample.utility, feederName: sample.feeder_name }
+            : p
+        );
+      }
+
+      return {
+        ...prev,
+        onboardingCompleted: true,
+        currentUser: user,
+        demoMode: Boolean(sample),
+        savedBills: nextBills,
+        profiles: nextProfiles,
+        users: options?.newAccount
+          ? [...prev.users, options.newAccount]
+          : prev.users,
+      };
+    });
+    setGuestMode(false);
+  };
+
+  const handleSignOut = () => {
+    setGuestMode(false);
+    setRecordsOpen(false);
+    setWorkspace((prev) => ({ ...prev, currentUser: null }));
   };
 
   const handleUtilityChange = (utility: UtilityCode) => {
@@ -307,7 +375,10 @@ export function AppShell() {
   };
 
   const handleClearAll = () => {
-    setWorkspace(createDefaultWorkspace());
+    const fresh = createDefaultWorkspace();
+    fresh.onboardingCompleted = true;
+    fresh.currentUser = workspace.currentUser;
+    setWorkspace(fresh);
     setRecordsOpen(false);
   };
 
@@ -316,7 +387,38 @@ export function AppShell() {
     setMode("pro");
   };
 
+  // Show Onboarding / Auth flow after hydration when not authenticated or guest
+  if (hydrated && (!workspace.onboardingCompleted || (!workspace.currentUser && !guestMode))) {
+    return (
+      <AuthFlow
+        onboardingCompleted={workspace.onboardingCompleted}
+        users={workspace.users}
+        onCompleteOnboarding={() =>
+          setWorkspace((prev) => ({ ...prev, onboardingCompleted: true }))
+        }
+        onAuthenticate={handleAuthenticate}
+        onContinueGuest={() => {
+          setWorkspace((prev) => ({ ...prev, onboardingCompleted: true }));
+          setGuestMode(true);
+        }}
+      />
+    );
+  }
+
   const viewKey = mode === "asaan" ? "asaan" : activeTab;
+
+  const copilotContext = {
+    utility: activeHome.utility,
+    feeder: feeder.name,
+    billSummary: `${bill.billing_month}: ${bill.units_consumed_kwh} kWh, Rs ${Math.round(
+      bill.printed_charges.total_payable_within_due_date
+    )}, ${audit.isProtectedEligible ? "Protected" : "Unprotected"}`,
+    applianceSummary: `${calcMonthlyUnits} kWh/mo (~Rs ${calcEstimatePkr}) from ${activeHome.appliances.filter((a) => a.enabled).length} active appliances`,
+    meterPace:
+      homeReadings.length > 0
+        ? `Latest reading ${homeReadings[0].readingKwh} kWh`
+        : "No meter readings saved yet",
+  };
 
   return (
     <div
@@ -379,7 +481,7 @@ export function AppShell() {
             })}
           </nav>
 
-          {/* Right: Home Switcher + Utility + Asaan/Pro + Lang + Get APK */}
+          {/* Right: Home Switcher + ThemedSelect Utility + Asaan/Pro + Lang + User */}
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -388,22 +490,17 @@ export function AppShell() {
               title="Switch Home & My Records"
             >
               <FolderOpen className="h-3.5 w-3.5 text-primary" />
-              <span className="max-w-24 truncate">{activeHome.name}</span>
+              <span className="max-w-20 truncate">{activeHome.name}</span>
             </button>
 
-            <select
+            <ThemedSelect<UtilityCode>
               value={activeHome.utility}
-              onChange={(e) => handleUtilityChange(e.target.value as UtilityCode)}
-              aria-label="Select utility company"
-              dir="ltr"
-              className="hidden min-h-10 rounded-full bg-surface px-3 text-xs font-bold text-on-surface shadow-card outline-none sm:inline-block"
-            >
-              {UTILITY_CODES.map((code) => (
-                <option key={code} value={code}>
-                  {code}
-                </option>
-              ))}
-            </select>
+              onChange={handleUtilityChange}
+              ariaLabel="Select utility company"
+              align="right"
+              className="hidden w-20 sm:block"
+              options={UTILITY_CODES.map((code) => ({ value: code, label: code }))}
+            />
 
             <button
               type="button"
@@ -450,10 +547,30 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setApkModalOpen(true)}
-              className="hidden min-h-10 items-center gap-1.5 rounded-full border border-outline-strong bg-surface px-4 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-elevated xl:inline-flex"
+              className="hidden min-h-10 items-center gap-1.5 rounded-full border border-outline-strong bg-surface px-3.5 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-elevated xl:inline-flex"
             >
               <Smartphone className="h-3.5 w-3.5" />
               {t.header.getApk}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSignOut}
+              title={
+                workspace.currentUser
+                  ? `Signed in as ${workspace.currentUser.name} — Click to sign out`
+                  : "Sign in / Switch Account"
+              }
+              className="hidden h-10 w-10 items-center justify-center rounded-full bg-lcd text-on-lcd shadow-card transition-opacity hover:opacity-90 sm:inline-flex"
+              aria-label="User account / Sign out"
+            >
+              {workspace.currentUser ? (
+                <span className="text-xs font-bold">
+                  {workspace.currentUser.name.charAt(0).toUpperCase()}
+                </span>
+              ) : (
+                <User className="h-4 w-4" />
+              )}
             </button>
           </div>
         </div>
@@ -461,11 +578,10 @@ export function AppShell() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-[1280px] px-5 pb-32 pt-3 sm:px-6 lg:pb-16 lg:pt-5">
-        {/* Subtle Sample Data Active Banner */}
         {workspace.demoMode && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-warning-container px-5 py-3 text-xs font-semibold text-on-warning-container">
             <span>
-              Sample Data Active — viewing preloaded K-Electric demo bill for {activeHome.name}.
+              Sample Data Active — viewing preloaded demo bill for {activeHome.name}.
             </span>
             <div className="flex flex-wrap gap-2">
               <button
@@ -560,6 +676,9 @@ export function AppShell() {
         </AnimatePresence>
       </main>
 
+      {/* Floating Bijli AI Copilot */}
+      <BijliCopilot language={language} context={copilotContext} />
+
       {/* Mobile Floating Charcoal Pill Bottom Dock */}
       <nav
         dir="ltr"
@@ -595,7 +714,7 @@ export function AppShell() {
         })}
       </nav>
 
-      {/* My Records & Home Profiles Drawer / Modal */}
+      {/* My Records & Home Profiles Modal */}
       {recordsOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-lcd/50 p-4 backdrop-blur-sm">
           <div className="card-surface max-h-[85vh] w-full max-w-xl overflow-y-auto p-7 space-y-6">
@@ -615,6 +734,27 @@ export function AppShell() {
                 <X className="h-5 w-5" />
               </button>
             </div>
+
+            {workspace.currentUser && (
+              <div className="flex items-center justify-between rounded-[18px] bg-primary-container px-4 py-3 text-xs">
+                <div>
+                  <p className="font-bold text-on-primary-container">
+                    {workspace.currentUser.name}
+                  </p>
+                  <p className="text-on-primary-container/75">
+                    {workspace.currentUser.roleLabel} · {workspace.currentUser.email}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface px-3 font-bold text-on-surface shadow-card"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign Out
+                </button>
+              </div>
+            )}
 
             {/* Home Profiles List */}
             <div className="space-y-2.5">
@@ -656,7 +796,7 @@ export function AppShell() {
                 );
               })}
 
-              {/* + Add Home inline form */}
+              {/* + Add Home inline form with ThemedSelect */}
               <div className="grid gap-2 pt-2 sm:grid-cols-3">
                 <input
                   type="text"
@@ -665,29 +805,23 @@ export function AppShell() {
                   onChange={(e) => setNewHomeName(e.target.value)}
                   className="min-h-11 rounded-[14px] bg-surface-elevated px-3 text-sm text-on-surface outline-none"
                 />
-                <select
+                <ThemedSelect<UtilityCode>
                   value={newHomeUtility}
-                  onChange={(e) => setNewHomeUtility(e.target.value as UtilityCode)}
-                  className="min-h-11 rounded-[14px] bg-surface-elevated px-3 text-xs font-bold text-on-surface outline-none"
-                >
-                  {UTILITY_CODES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setNewHomeUtility}
+                  ariaLabel="New home utility"
+                  buttonClassName="min-h-11 rounded-[14px] bg-surface-elevated shadow-none"
+                  options={UTILITY_CODES.map((c) => ({ value: c, label: c }))}
+                />
                 <div className="flex gap-2">
-                  <select
+                  <ThemedSelect
                     value={newHomeFeeder}
-                    onChange={(e) => setNewHomeFeeder(e.target.value)}
-                    className="min-h-11 flex-1 rounded-[14px] bg-surface-elevated px-2 text-xs font-semibold text-on-surface outline-none"
-                  >
-                    {KARACHI_FEEDERS.map((f) => (
-                      <option key={f.id} value={f.name}>
-                        {f.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setNewHomeFeeder}
+                    ariaLabel="New home feeder"
+                    align="right"
+                    className="flex-1"
+                    buttonClassName="min-h-11 rounded-[14px] bg-surface-elevated shadow-none"
+                    options={KARACHI_FEEDERS.map((f) => ({ value: f.name, label: f.name }))}
+                  />
                   <button
                     type="button"
                     onClick={handleAddHome}

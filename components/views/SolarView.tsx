@@ -23,6 +23,7 @@ import {
   KARACHI_FEEDERS,
   type FeederInfo,
 } from "@/lib/mock-feeders";
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import type { Translations } from "@/lib/i18n";
 
 interface SolarViewProps {
@@ -70,21 +71,22 @@ export function SolarView({
           <p className="text-sm text-on-surface-muted">{t.solar.subtitle}</p>
         </div>
 
-        <select
+        <ThemedSelect
           value={feeder.id}
-          onChange={(e) => {
-            const found = KARACHI_FEEDERS.find((f) => f.id === e.target.value);
+          ariaLabel="Select Karachi feeder"
+          align="right"
+          className="w-60"
+          buttonClassName="min-h-12 px-5 text-sm"
+          options={KARACHI_FEEDERS.map((f) => ({
+            value: f.id,
+            label: f.name,
+            hint: f.isExempt ? "Exempt · 24/7 Power" : `${f.outageWindows.length} daily outages`,
+          }))}
+          onChange={(id) => {
+            const found = KARACHI_FEEDERS.find((f) => f.id === id);
             if (found) onSelectFeeder(found);
           }}
-          className="min-h-12 rounded-full bg-surface px-5 text-sm font-semibold text-on-surface shadow-card outline-none"
-          aria-label="Select Karachi feeder"
-        >
-          {KARACHI_FEEDERS.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name} ({f.isExempt ? "Exempt" : `${f.outageWindows.length} outages`})
-            </option>
-          ))}
-        </select>
+        />
       </div>
 
       {/* Peak Hours Warning Strip */}

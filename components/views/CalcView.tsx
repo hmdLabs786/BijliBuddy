@@ -30,6 +30,10 @@ import {
   type ApplianceIconKind,
   type ApplianceItem,
 } from "@/lib/store";
+import {
+  postOptimizePlan,
+  type OptimizePlanResponse,
+} from "@/lib/api-client";
 import type { Translations } from "@/lib/i18n";
 
 interface CalcViewProps {
@@ -74,6 +78,8 @@ export function CalcView({
   const [newHours, setNewHours] = useState("1");
   const [newIcon, setNewIcon] = useState<ApplianceIconKind>("custom");
   const [syncedToast, setSyncedToast] = useState(false);
+  const [aiPlan, setAiPlan] = useState<OptimizePlanResponse | null>(null);
+  const [optimizing, setOptimizing] = useState(false);
 
   const updateItem = (id: string, patch: Partial<ApplianceItem>) => {
     onChangeAppliances(
@@ -433,14 +439,73 @@ export function CalcView({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleSync}
-              className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-on-primary transition-opacity hover:opacity-90"
-            >
-              <Send className="h-4 w-4" />
-              {syncedToast ? "Synced to Solar & Home ✓" : "Send to Solar & Home"}
-            </button>
+            <div className="mt-5 grid gap-2.5">
+              <button
+                type="button"
+                onClick={handleSync}
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-on-primary transition-opacity hover:opacity-90"
+              >
+                <Send className="h-4 w-4" />
+                {syncedToast ? "Synced to Solar & Home ✓" : "Send to Solar & Home"}
+              </button>
+
+              <button
+                type="button"
+                disabled={optimizing}
+                onClick={async () => {
+                  setOptimizing(true);
+                  try {
+                    const res = await postOptimizePlan({
+                      utility,
+                      appliances: appliances.map((a) => ({
+                        name: a.name,
+                        watts: a.watts,
+                        qty: a.qty,
+                        hoursPerDay: a.hoursPerDay,
+                        enabled: a.enabled,
+                      })),
+                      targetSavingsPkr: slabSavings.savingsPkr || undefined,
+                    });
+                    setAiPlan(res);
+                  } finally {
+                    setOptimizing(false);
+                  }
+                }}
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-white/12 px-5 text-xs font-bold text-white transition-colors hover:bg-white/20 disabled:opacity-60"
+              >
+                <Sparkles className="h-4 w-4 text-primary" />
+                {optimizing ? "Generating Plan…" : "Generate AI Savings Plan"}
+              </button>
+            </div>
+
+            {aiPlan && (
+              <div className="mt-4 rounded-[20px] bg-white/10 p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-white">{aiPlan.headline}</p>
+                  <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white/90">
+                    {aiPlan.source === "gemini" ? "Gemini AI" : "Offline"}
+                  </span>
+                </div>
+                <ul className="space-y-2">
+                  {aiPlan.steps.map((st) => (
+                    <li
+                      key={st.title}
+                      className="flex items-start justify-between gap-2 rounded-[14px] bg-white/8 px-3 py-2 text-xs"
+                    >
+                      <div>
+                        <p className="font-semibold text-white">{st.title}</p>
+                        <p className="text-[11px] text-white/65">{st.tip}</p>
+                      </div>
+                      {st.impactPkr > 0 && (
+                        <span dir="ltr" className="shrink-0 font-bold text-[#4ADE80] tabular-nums">
+                          -Rs {st.impactPkr.toLocaleString("en-US")}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {slabSavings.targetUnits > 0 && slabSavings.unitsToReduce > 0 && (
               <div className="mt-5 rounded-[20px] bg-primary/18 p-4">
