@@ -40,6 +40,7 @@ interface CalcViewProps {
   utility: UtilityCode;
   t: Translations;
   appliances: ApplianceItem[];
+  isProtectedEligible: boolean;
   onChangeAppliances: (next: ApplianceItem[]) => void;
   onSyncToSolar: () => void;
 }
@@ -68,6 +69,7 @@ export function CalcView({
   utility,
   t,
   appliances,
+  isProtectedEligible,
   onChangeAppliances,
   onSyncToSolar,
 }: CalcViewProps) {
@@ -147,9 +149,12 @@ export function CalcView({
     [appliances]
   );
 
+  const simCategory =
+    monthlyUnits <= 200 && isProtectedEligible ? "protected" : "unprotected";
+
   const estimate = useMemo(
-    () => estimateMonthlyBill(monthlyUnits, { utility }),
-    [monthlyUnits, utility]
+    () => estimateMonthlyBill(monthlyUnits, { utility, category: simCategory }),
+    [monthlyUnits, utility, simCategory]
   );
 
   const slabSavings = useMemo(
@@ -415,7 +420,17 @@ export function CalcView({
         <aside className="space-y-4 lg:col-span-5">
           <div className="rounded-[28px] bg-lcd p-7 text-on-lcd shadow-dock lg:sticky lg:top-24">
             <p className="text-xs font-semibold uppercase tracking-wide text-white/60">
-              {t.calc.projectedBill} · {estimate.category}
+              {t.calc.projectedBill} ·{" "}
+              <span className={simCategory === "protected" ? "text-[#4ADE80]" : "text-primary"}>
+                {simCategory === "protected" ? "PROTECTED" : "UNPROTECTED"}
+              </span>
+            </p>
+            <p className="mt-1 text-xs text-white/70">
+              {monthlyUnits > 200
+                ? `${monthlyUnits} kWh — above 200-unit limit (Unprotected rate)`
+                : isProtectedEligible
+                  ? `${monthlyUnits} kWh — within 200-unit limit (Protected rate)`
+                  : `Prior 6-month spike broke Protected eligibility (Unprotected rate)`}
             </p>
             <p
               dir="ltr"

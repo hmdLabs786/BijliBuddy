@@ -34,10 +34,23 @@ export function MeterView({
   onAddReading,
   onDeleteReading,
 }: MeterViewProps) {
-  const fileRef = useRef<HTMLInputElement | null>(null);
-  const [todayReading, setTodayReading] = useState<string>(
-    String(bill.previous_reading + 110)
+  const sortedReadings = useMemo(
+    () =>
+      [...meterReadings].sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+      ),
+    [meterReadings]
   );
+
+  const initialReading =
+    sortedReadings.length > 0
+      ? String(sortedReadings[0].readingKwh)
+      : bill.previous_reading > 0
+        ? String(bill.previous_reading + 110)
+        : "";
+
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const [todayReading, setTodayReading] = useState<string>(initialReading);
   const [daysElapsed, setDaysElapsed] = useState<string>("15");
   const [scanning, setScanning] = useState(false);
   const [scanMsg, setScanMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -53,20 +66,14 @@ export function MeterView({
   const pace = useMemo(() => {
     const todayNum = Number(todayReading);
     const daysNum = Math.max(1, Math.min(31, Number(daysElapsed) || 15));
-    const usedSoFar = Math.max(0, todayNum - bill.previous_reading);
+    const usedSoFar = todayReading.trim()
+      ? Math.max(0, todayNum - bill.previous_reading)
+      : 0;
     const dailyAvg = usedSoFar / daysNum;
     const projectedMonthly = Math.round(dailyAvg * 30);
     const pct = Math.min(100, Math.round((projectedMonthly / 200) * 100));
     return { usedSoFar, dailyAvg, projectedMonthly, pct, isSafe: projectedMonthly <= 200 };
   }, [todayReading, daysElapsed, bill.previous_reading]);
-
-  const sortedReadings = useMemo(
-    () =>
-      [...meterReadings].sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-      ),
-    [meterReadings]
-  );
 
   const handleMeterPhoto = async (file?: File | null) => {
     if (!file) return;
@@ -84,11 +91,18 @@ export function MeterView({
       const res = await postScanMeter(file);
       const val = Math.round(res.reading_kwh);
       setTodayReading(String(val));
-      onAddReading(val, "photo");
-      setScanMsg({
-        type: "ok",
-        text: `Read ${val.toLocaleString("en-US")} kWh (${res.confidence} confidence) and saved to history.`,
-      });
+      if (sortedReadings[0]?.readingKwh === val) {
+        setScanMsg({
+          type: "ok",
+          text: `${val.toLocaleString("en-US")} kWh is already saved as your latest reading.`,
+        });
+      } else {
+        onAddReading(val, "photo");
+        setScanMsg({
+          type: "ok",
+          text: `Read ${val.toLocaleString("en-US")} kWh (${res.confidence} confidence) and saved to history.`,
+        });
+      }
     } catch (err) {
       setScanMsg({
         type: "err",
@@ -101,12 +115,24 @@ export function MeterView({
   };
 
   const handleManualSave = () => {
+    if (!todayReading.trim()) {
+      setScanMsg({ type: "err", text: "Please enter today's meter digits first." });
+      return;
+    }
     const val = Number(todayReading);
     if (!Number.isFinite(val) || val < 0) return;
-    onAddReading(Math.round(val), "manual");
+    const rounded = Math.round(val);
+    if (sortedReadings[0]?.readingKwh === rounded) {
+      setScanMsg({
+        type: "ok",
+        text: `${rounded.toLocaleString("en-US")} kWh is already saved — enter a newer reading to log progress.`,
+      });
+      return;
+    }
+    onAddReading(rounded, "manual");
     setScanMsg({
       type: "ok",
-      text: `Saved ${Math.round(val).toLocaleString("en-US")} kWh to your reading history.`,
+      text: `Saved ${rounded.toLocaleString("en-US")} kWh to your reading history.`,
     });
   };
 

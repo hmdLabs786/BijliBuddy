@@ -148,7 +148,7 @@ export function AsaanView({
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] space-y-6">
+    <div className="w-full space-y-6">
       {/* 1. Clear Bill & Power Hero Strip */}
       <section className="rounded-[28px] bg-lcd p-7 text-on-lcd shadow-dock">
         <div className="flex flex-wrap items-start justify-between gap-4">

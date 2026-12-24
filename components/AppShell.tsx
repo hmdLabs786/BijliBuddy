@@ -391,7 +391,6 @@ export function AppShell() {
 
   const handleAsaanNavigate = (tab: AppTab) => {
     setActiveTab(tab);
-    setMode("pro");
   };
 
   // Show Onboarding / Auth flow after hydration when not authenticated or guest
@@ -466,7 +465,6 @@ export function AppShell() {
                   key={item.id}
                   type="button"
                   onClick={() => {
-                    setMode("pro");
                     setActiveTab(item.id);
                   }}
                   className={`relative min-h-10 rounded-full px-4 text-sm font-semibold transition-colors ${
@@ -611,7 +609,18 @@ export function AppShell() {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
           >
-            {mode === "asaan" ? (
+            {mode === "asaan" && activeTab !== "home" && (
+              <div className="mb-4">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("home")}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-surface px-4 text-xs font-bold text-on-surface shadow-card transition-colors hover:bg-primary-container"
+                >
+                  ← Asaan Home
+                </button>
+              </div>
+            )}
+            {mode === "asaan" && activeTab === "home" ? (
               <AsaanView
                 bill={bill}
                 audit={audit}
@@ -645,6 +654,7 @@ export function AppShell() {
                 utility={activeHome.utility}
                 t={t}
                 appliances={activeHome.appliances}
+                isProtectedEligible={audit.isProtectedEligible}
                 onChangeAppliances={handleChangeAppliances}
                 onSyncToSolar={() =>
                   setWorkspace((prev) => ({ ...prev, solarSource: "calc" }))

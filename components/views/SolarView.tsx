@@ -2,14 +2,6 @@
 
 import { useMemo, useState } from "react";
 import {
-  Area,
-  AreaChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import {
   Clock,
   Phone,
   MessageSquareText,
@@ -115,56 +107,51 @@ export function SolarView({
           </div>
           <div className="flex items-center gap-4 text-xs font-semibold text-on-surface-muted">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-safe" /> {t.solar.legendOn}
+              <span className="h-2.5 w-2.5 rounded-full bg-[#16A34A]" /> {t.solar.legendOn}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-primary" /> {t.solar.legendPeak}
+              <span className="h-2.5 w-2.5 rounded-full bg-[#FF5A1F]" /> {t.solar.legendPeak}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-danger" /> {t.solar.legendOut}
+              <span className="h-2.5 w-2.5 rounded-full bg-[#EF4444]" /> {t.solar.legendOut}
             </span>
           </div>
         </div>
 
-        <div className="h-60 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={timeline} margin={{ top: 10, right: 12, left: -24, bottom: 0 }}>
-              <defs>
-                <linearGradient id="gridTimelineFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#16A34A" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#16A34A" stopOpacity={0.04} />
-                </linearGradient>
-              </defs>
-              <XAxis
-                dataKey="hour"
-                interval={2}
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: "#6B7280", fontSize: 11 }}
-              />
-              <YAxis hide domain={[0, 120]} />
-              <Tooltip
-                formatter={(_value, _name, item) => [
-                  (item?.payload as { label?: string })?.label ?? "Status",
-                  "Grid",
-                ]}
-                contentStyle={{
-                  backgroundColor: "#18181B",
-                  border: "none",
-                  borderRadius: "14px",
-                  color: "#FFFFFF",
-                  fontSize: "12px",
-                }}
-              />
-              <Area
-                type="stepAfter"
-                dataKey="statusValue"
-                stroke="#16A34A"
-                strokeWidth={2.5}
-                fill="url(#gridTimelineFill)"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+        <div className="space-y-3" dir="ltr">
+          <div className="grid grid-cols-12 gap-1.5 sm:grid-cols-24">
+            {timeline.map((pt) => {
+              const bg =
+                pt.status === "OUT"
+                  ? "bg-[#EF4444]"
+                  : pt.status === "PEAK"
+                    ? "bg-[#FF5A1F]"
+                    : "bg-[#16A34A]";
+              const statusText =
+                pt.status === "OUT"
+                  ? t.solar.legendOut
+                  : pt.status === "PEAK"
+                    ? t.solar.legendPeak
+                    : t.solar.legendOn;
+              return (
+                <div
+                  key={pt.hourNum}
+                  title={`${pt.hour} — ${statusText}`}
+                  className="group relative flex flex-col items-center gap-1.5"
+                >
+                  <div
+                    className={`h-14 w-full rounded-lg transition-transform duration-150 group-hover:scale-y-110 ${bg}`}
+                  />
+                  <span className="text-[10px] font-semibold text-on-surface-muted tabular-nums">
+                    {pt.hourNum % 2 === 0 ? pt.hour : ""}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-xs text-on-surface-muted">
+            Hover any bar for exact hourly status. Green = Grid ON, Solar Orange = Peak Hours (6–10 PM), Red = Load Shedding.
+          </p>
         </div>
       </section>
 
