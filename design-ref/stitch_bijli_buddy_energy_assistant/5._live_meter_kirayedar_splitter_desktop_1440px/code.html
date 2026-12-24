@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bijli Buddy — Live Meter &amp; Kirayedar Splitter</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#F4F1EC',
+        'on-background': '#18181B',
+        'surface': '#FFFFFF',
+        'on-surface': '#18181B',
+        'surface-elevated': '#F9F8F6',
+        'on-surface-elevated': '#18181B',
+        'on-surface-muted': '#525866',
+        'outline': '#E5E7EB',
+        'outline-strong': '#D1D5DB',
+        'outline-subtle': '#F0EDE6',
+        'lcd': '#18181B',
+        'on-lcd': '#FFFFFF',
+        'scanner': '#EEF4F8',
+        'on-scanner': '#18181B',
+        'scanner-deep': '#5B849B',
+        'on-scanner-deep': '#151515',
+        'primary': '#FF5A1F',
+        'on-primary': '#18181B',
+        'primary-container': '#FFF0EA',
+        'on-primary-container': '#9A2B05',
+        'safe': '#16A34A',
+        'on-safe': '#18181B',
+        'safe-container': '#E8F8EE',
+        'on-safe-container': '#14532D',
+        'warning': '#F59E0B',
+        'on-warning': '#18181B',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+        'danger-container': '#FEE2E2',
+        'on-danger-container': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Inter"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['38px', { lineHeight: '42px', letterSpacing: '-1.1px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .soft-card { box-shadow: 0 4px 24px rgba(24, 24, 27, 0.04); }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Airy Single-Row Desktop Header -->
+  <header class="sticky top-0 z-40 bg-background/95 border-b border-outline-subtle">
+    <div class="max-w-7xl mx-auto px-gutter-lg min-h-20 py-3 flex flex-wrap items-center justify-between gap-gutter-sm">
+      <a href="../home-desktop/HomeDashboardDesktop.html" class="flex items-center gap-gutter-sm shrink-0">
+        <span class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-primary text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+        </span>
+        <span class="font-headline text-title-lg text-on-surface">Bijli Buddy</span>
+      </a>
+
+      <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-xs">
+        <a href="../home-desktop/HomeDashboardDesktop.html" class="px-gutter-md py-2.5 rounded-full text-on-surface-muted hover:text-on-surface hover:bg-surface font-label text-label-md">Home</a>
+        <a href="../bill-scan-desktop/BillScanDesktop.html" class="px-gutter-md py-2.5 rounded-full text-on-surface-muted hover:text-on-surface hover:bg-surface font-label text-label-md">Scan</a>
+        <a href="../meter-desktop/MeterSplitterDesktop.html" aria-current="page" class="px-gutter-md py-2.5 rounded-full bg-lcd text-on-lcd font-label text-label-md">Meter</a>
+        <a href="../calc-desktop/ApplianceCalcDesktop.html" class="px-gutter-md py-2.5 rounded-full text-on-surface-muted hover:text-on-surface hover:bg-surface font-label text-label-md">Calc</a>
+        <a href="../solar-desktop/SolarGridDesktop.html" class="px-gutter-md py-2.5 rounded-full text-on-surface-muted hover:text-on-surface hover:bg-surface font-label text-label-md">Solar</a>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <select aria-label="City and utility" class="min-h-11 pl-gutter-md pr-gutter-lg rounded-full bg-surface border-0 soft-card font-label text-label-md text-on-surface">
+          <option selected>Karachi — K-Electric</option>
+          <option>Lahore — LESCO</option>
+          <option>Islamabad — IESCO</option>
+        </select>
+        <div class="inline-flex items-center bg-surface rounded-full p-1 soft-card">
+          <a href="../asaan-mode-mobile/AsaanModeMobile.html" class="px-3 py-1.5 rounded-full font-label text-label-sm text-on-surface-muted">Asaan</a>
+          <span class="px-3 py-1.5 rounded-full bg-lcd text-on-lcd font-label text-label-sm">Pro</span>
+        </div>
+        <button type="button" class="inline-flex items-center gap-gutter-xs min-h-11 px-gutter-md rounded-full bg-lcd text-on-lcd font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">android</span>
+          <span>Get APK</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-xl">
+
+    <!-- Top Card: Last Bill vs Snapped Meter Pace -->
+    <section class="bg-surface rounded-xl p-gutter-xl soft-card flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-md text-on-surface">Live Meter Check</h1>
+          <p class="font-body text-body-md text-on-surface-muted">On track for 218 units — +18 over Protected Limit</p>
+        </div>
+        <button type="button" class="inline-flex items-center gap-2 min-h-12 px-gutter-lg rounded-full bg-primary text-on-primary font-label text-label-md">
+          <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+          <span>Snap Meter Photo</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <div class="bg-surface-elevated rounded-lg p-gutter-lg">
+          <span class="font-label text-label-sm text-on-surface-muted block">Last Printed Reading</span>
+          <span class="font-headline text-headline-lg text-on-surface tabular-nums mt-1 block">14,210 <span class="text-label-md text-on-surface-muted font-body">kWh</span></span>
+        </div>
+        <div class="bg-scanner rounded-lg p-gutter-lg">
+          <span class="font-label text-label-sm text-on-scanner block">Snapped Meter Today</span>
+          <span class="font-headline text-headline-lg text-on-scanner tabular-nums mt-1 block">14,392 <span class="text-label-md text-on-surface-muted font-body">kWh</span></span>
+        </div>
+        <div class="bg-danger-container rounded-lg p-gutter-lg">
+          <span class="font-label text-label-sm text-on-danger-container block">Month-End Projection</span>
+          <span class="font-headline text-headline-lg text-on-danger-container tabular-nums mt-1 block">218 <span class="text-label-md font-body">+18 over</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Card: Fair Kirayedar Sub-Meter Splitter -->
+    <section id="splitter" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <article class="lg:col-span-6 bg-surface rounded-xl p-gutter-xl soft-card flex flex-col gap-gutter-lg">
+        <div>
+          <h2 class="font-headline text-headline-sm text-on-surface">Kirayedar Sub-Meter Splitter</h2>
+          <p class="font-body text-body-md text-on-surface-muted">Proportional split based on exact sub-meter consumption</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <label class="bg-surface-elevated rounded-lg p-gutter-md flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-muted">Main Prev (kWh)</span>
+            <input type="number" value="14210" class="bg-transparent border-0 p-0 font-headline text-headline-sm text-on-surface tabular-nums focus:ring-0">
+          </label>
+          <label class="bg-surface-elevated rounded-lg p-gutter-md flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-muted">Main Curr (kWh)</span>
+            <input type="number" value="14392" class="bg-transparent border-0 p-0 font-headline text-headline-sm text-on-surface tabular-nums focus:ring-0">
+          </label>
+          <label class="bg-surface-elevated rounded-lg p-gutter-md flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-muted">Upper Sub Prev</span>
+            <input type="number" value="3100" class="bg-transparent border-0 p-0 font-headline text-headline-sm text-on-surface tabular-nums focus:ring-0">
+          </label>
+          <label class="bg-surface-elevated rounded-lg p-gutter-md flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-muted">Upper Sub Curr</span>
+            <input type="number" value="3172" class="bg-transparent border-0 p-0 font-headline text-headline-sm text-on-surface tabular-nums focus:ring-0">
+          </label>
+        </div>
+
+        <label class="bg-surface-elevated rounded-lg p-gutter-md flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface-muted">Total K-Electric Bill (PKR)</span>
+          <input type="number" value="14560" class="bg-transparent border-0 p-0 font-headline text-headline-md text-on-surface tabular-nums focus:ring-0">
+        </label>
+      </article>
+
+      <!-- Two Clean Split Cards (Charcoal Ground + Mint Upper, Ref 4 style) -->
+      <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <article class="bg-lcd text-on-lcd rounded-xl p-gutter-xl soft-card flex flex-col justify-between gap-gutter-lg">
+            <div>
+              <span class="font-label text-label-md text-outline-strong block">Ground Floor Share</span>
+              <p class="font-headline text-display-lg-mobile tabular-nums mt-2">Rs 8,800</p>
+            </div>
+            <span class="font-label text-label-md text-outline-strong tabular-nums">110 kWh (60.4%)</span>
+          </article>
+
+          <article class="bg-safe-container text-on-safe-container rounded-xl p-gutter-xl soft-card flex flex-col justify-between gap-gutter-lg">
+            <div>
+              <span class="font-label text-label-md font-semibold block">Upper Floor Share</span>
+              <p class="font-headline text-display-lg-mobile tabular-nums mt-2">Rs 5,760</p>
+            </div>
+            <span class="font-label text-label-md tabular-nums">72 kWh (39.6%)</span>
+          </article>
+        </div>
+
+        <button type="button" class="w-full min-h-14 rounded-full bg-safe text-on-safe font-headline text-title-md flex items-center justify-center gap-gutter-sm soft-card">
+          <span class="material-symbols-outlined" aria-hidden="true">share</span>
+          <span>Share WhatsApp Receipt</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+
+
+</body></html>

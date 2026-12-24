@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bijli Buddy — Meter &amp; Splitter Mobile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#F4F1EC',
+        'on-background': '#18181B',
+        'surface': '#FFFFFF',
+        'on-surface': '#18181B',
+        'surface-elevated': '#F9F8F6',
+        'on-surface-elevated': '#18181B',
+        'on-surface-muted': '#525866',
+        'outline': '#E5E7EB',
+        'outline-strong': '#D1D5DB',
+        'outline-subtle': '#F0EDE6',
+        'lcd': '#18181B',
+        'on-lcd': '#FFFFFF',
+        'scanner': '#EEF4F8',
+        'on-scanner': '#18181B',
+        'scanner-deep': '#5B849B',
+        'on-scanner-deep': '#151515',
+        'primary': '#FF5A1F',
+        'on-primary': '#18181B',
+        'primary-container': '#FFF0EA',
+        'on-primary-container': '#9A2B05',
+        'safe': '#16A34A',
+        'on-safe': '#18181B',
+        'safe-container': '#E8F8EE',
+        'on-safe-container': '#14532D',
+        'warning': '#F59E0B',
+        'on-warning': '#18181B',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+        'danger-container': '#FEE2E2',
+        'on-danger-container': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Inter"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['38px', { lineHeight: '42px', letterSpacing: '-1.1px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .soft-card { box-shadow: 0 4px 24px rgba(24, 24, 27, 0.04); }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <header class="px-gutter-lg pt-gutter-md pb-gutter-sm flex items-center justify-between">
+    <h1 class="font-headline text-headline-sm text-on-surface">Meter &amp; Split</h1>
+    <button type="button" class="px-3 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm">Snap Photo</button>
+  </header>
+
+  <main class="flex-1 px-gutter-lg pt-gutter-sm pb-28 flex flex-col gap-gutter-md">
+
+    <!-- Comparison Bar -->
+    <article class="bg-surface rounded-xl p-gutter-lg soft-card flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between">
+        <span class="font-label text-label-md text-on-surface-muted">Meter Pace</span>
+        <span class="px-2.5 py-1 rounded-full bg-danger-container text-on-danger-container font-label text-label-sm tabular-nums">218 est (+18)</span>
+      </div>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <div class="bg-surface-elevated rounded-md p-3">
+          <span class="font-label text-label-sm text-on-surface-muted block">Last Bill</span>
+          <span class="font-headline text-title-lg text-on-surface tabular-nums">14,210</span>
+        </div>
+        <div class="bg-scanner rounded-md p-3">
+          <span class="font-label text-label-sm text-on-scanner block">Snapped</span>
+          <span class="font-headline text-title-lg text-on-scanner tabular-nums">14,392</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- Splitter Inputs -->
+    <article class="bg-surface rounded-xl p-gutter-lg soft-card flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-title-md text-on-surface">Kirayedar Splitter</h2>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <label class="bg-surface-elevated rounded-md p-3 flex flex-col">
+          <span class="font-label text-label-sm text-on-surface-muted">Main Curr</span>
+          <input type="number" value="14392" class="bg-transparent border-0 p-0 font-headline text-title-md tabular-nums focus:ring-0">
+        </label>
+        <label class="bg-surface-elevated rounded-md p-3 flex flex-col">
+          <span class="font-label text-label-sm text-on-surface-muted">Upper Sub</span>
+          <input type="number" value="3172" class="bg-transparent border-0 p-0 font-headline text-title-md tabular-nums focus:ring-0">
+        </label>
+      </div>
+      <label class="bg-surface-elevated rounded-md p-3 flex flex-col">
+        <span class="font-label text-label-sm text-on-surface-muted">Total Bill (PKR)</span>
+        <input type="number" value="14560" class="bg-transparent border-0 p-0 font-headline text-title-lg tabular-nums focus:ring-0">
+      </label>
+    </article>
+
+    <!-- Charcoal Ground + Mint Upper Split Cards -->
+    <div class="grid grid-cols-2 gap-gutter-sm">
+      <article class="bg-lcd text-on-lcd rounded-xl p-gutter-md soft-card flex flex-col gap-1">
+        <span class="font-label text-label-sm text-outline-strong">Ground Floor</span>
+        <span class="font-headline text-headline-sm tabular-nums">Rs 8,800</span>
+        <span class="font-label text-label-sm text-outline-strong tabular-nums">110 kWh</span>
+      </article>
+      <article class="bg-safe-container text-on-safe-container rounded-xl p-gutter-md soft-card flex flex-col gap-1">
+        <span class="font-label text-label-sm font-semibold">Upper Floor</span>
+        <span class="font-headline text-headline-sm tabular-nums">Rs 5,760</span>
+        <span class="font-label text-label-sm tabular-nums">72 kWh</span>
+      </article>
+    </div>
+
+    <button type="button" class="w-full min-h-12 rounded-full bg-safe text-on-safe font-label text-label-lg flex items-center justify-center gap-2 soft-card">
+      <span class="material-symbols-outlined" aria-hidden="true">share</span>
+      <span>Share WhatsApp Receipt</span>
+    </button>
+
+  </main>
+
+  <!-- Floating Charcoal Pill Dock -->
+  <nav aria-label="Mobile Navigation" class="fixed bottom-4 inset-x-4 z-50 mx-auto max-w-sm bg-lcd rounded-full p-2 shadow-lg flex items-center justify-between">
+    <a href="../home-mobile/HomeDashboardMobile.html" title="Home" class="w-12 h-12 rounded-full text-on-surface-muted hover:text-on-lcd flex items-center justify-center">
+      <span class="material-symbols-outlined" aria-hidden="true">home</span>
+    </a>
+    <a href="../bill-scan-mobile/BillScanMobile.html" title="Scan" class="w-12 h-12 rounded-full text-on-surface-muted hover:text-on-lcd flex items-center justify-center">
+      <span class="material-symbols-outlined" aria-hidden="true">document_scanner</span>
+    </a>
+    <a href="../meter-mobile/MeterSplitterMobile.html" aria-current="page" title="Meter" class="w-12 h-12 rounded-full bg-surface text-lcd flex items-center justify-center">
+      <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">speed</span>
+    </a>
+    <a href="../calc-mobile/ApplianceCalcMobile.html" title="Calc" class="w-12 h-12 rounded-full text-on-surface-muted hover:text-on-lcd flex items-center justify-center">
+      <span class="material-symbols-outlined" aria-hidden="true">calculate</span>
+    </a>
+    <a href="../solar-mobile/SolarGridMobile.html" title="Solar" class="w-12 h-12 rounded-full text-on-surface-muted hover:text-on-lcd flex items-center justify-center">
+      <span class="material-symbols-outlined" aria-hidden="true">wb_sunny</span>
+    </a>
+  </nav>
+
+
+
+</body></html>

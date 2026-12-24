@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bijli Buddy — Appliance Calculator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#F4F1EC',
+        'on-background': '#18181B',
+        'surface': '#FFFFFF',
+        'on-surface': '#18181B',
+        'surface-elevated': '#F9F8F6',
+        'on-surface-elevated': '#18181B',
+        'on-surface-muted': '#525866',
+        'outline': '#E5E7EB',
+        'outline-strong': '#D1D5DB',
+        'outline-subtle': '#F0EDE6',
+        'lcd': '#18181B',
+        'on-lcd': '#FFFFFF',
+        'scanner': '#EEF4F8',
+        'on-scanner': '#18181B',
+        'scanner-deep': '#5B849B',
+        'on-scanner-deep': '#151515',
+        'primary': '#FF5A1F',
+        'on-primary': '#18181B',
+        'primary-container': '#FFF0EA',
+        'on-primary-container': '#9A2B05',
+        'safe': '#16A34A',
+        'on-safe': '#18181B',
+        'safe-container': '#E8F8EE',
+        'on-safe-container': '#14532D',
+        'warning': '#F59E0B',
+        'on-warning': '#18181B',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+        'danger-container': '#FEE2E2',
+        'on-danger-container': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Inter"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['38px', { lineHeight: '42px', letterSpacing: '-1.1px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .soft-card { box-shadow: 0 4px 24px rgba(24, 24, 27, 0.04); }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Airy Single-Row Desktop Header -->
+  <header class="sticky top-0 z-40 bg-background/95 border-b border-outline-subtle">
+    <div class="max-w-7xl mx-auto px-gutter-lg min-h-20 py-3 flex flex-wrap items-center justify-between gap-gutter-sm">
+      <a href="../home-desktop/HomeDashboardDesktop.html" class="flex items-center gap-gutter-sm shrink-0">
+        <span class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-primary text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+        </span>
+        <span class="font-headline text-title-lg text-on-surface">Bijli Buddy</span>
+      </a>
+
+      <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-xs">
+        <a href="../home-desktop/HomeDashboardDesktop.html" class="px-gutter-md py-2.5 rounded-full text-on-surface-muted hover:text-on-surface hover:bg-surface font-label text-label-md">Home</a>
+        <a href="../bill-scan-desktop/BillScanDesktop.html" class="px-gutter-md py-2.5 rounded-full text-on-surface-muted hover:text-on-surface hover:bg-surface font-label text-label-md">Scan</a>
+        <a href="../meter-desktop/MeterSplitterDesktop.html" class="px-gutter-md py-2.5 rounded-full text-on-surface-muted hover:text-on-surface hover:bg-surface font-label text-label-md">Meter</a>
+        <a href="../calc-desktop/ApplianceCalcDesktop.html" aria-current="page" class="px-gutter-md py-2.5 rounded-full bg-lcd text-on-lcd font-label text-label-md">Calc</a>
+        <a href="../solar-desktop/SolarGridDesktop.html" class="px-gutter-md py-2.5 rounded-full text-on-surface-muted hover:text-on-surface hover:bg-surface font-label text-label-md">Solar</a>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <select aria-label="City and utility" class="min-h-11 pl-gutter-md pr-gutter-lg rounded-full bg-surface border-0 soft-card font-label text-label-md text-on-surface">
+          <option selected>Karachi — K-Electric</option>
+          <option>Lahore — LESCO</option>
+          <option>Islamabad — IESCO</option>
+        </select>
+        <div class="inline-flex items-center bg-surface rounded-full p-1 soft-card">
+          <a href="../asaan-mode-mobile/AsaanModeMobile.html" class="px-3 py-1.5 rounded-full font-label text-label-sm text-on-surface-muted">Asaan</a>
+          <span class="px-3 py-1.5 rounded-full bg-lcd text-on-lcd font-label text-label-sm">Pro</span>
+        </div>
+        <button type="button" class="inline-flex items-center gap-gutter-xs min-h-11 px-gutter-md rounded-full bg-lcd text-on-lcd font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">android</span>
+          <span>Get APK</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+    <!-- Left Column: Clean Appliance List (Inspired by Ref 3) -->
+    <section class="lg:col-span-7 flex flex-col gap-gutter-lg">
+      <div>
+        <h1 class="font-headline text-headline-lg text-on-surface">Appliance Simulator</h1>
+        <p class="font-body text-body-md text-on-surface-muted mt-1">Adjust daily hours to stay under the 200 kWh Protected Cliff</p>
+      </div>
+
+      <div class="bg-surface rounded-xl p-gutter-lg soft-card flex flex-col divide-y divide-outline-subtle">
+
+        <!-- Inverter AC -->
+        <div class="py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-on-primary-container" aria-hidden="true">ac_unit</span>
+            </span>
+            <div>
+              <span class="font-label text-label-lg text-on-surface block">Inverter AC (1.5 Ton)</span>
+              <span class="font-label text-label-sm text-on-surface-muted">1,200W · 1 Unit</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="w-12 h-12 rounded-full bg-surface-elevated text-on-surface font-headline text-title-lg" aria-label="Decrease AC hours">−</button>
+            <span class="w-16 text-center font-headline text-title-md tabular-nums">6.0h</span>
+            <button type="button" class="w-12 h-12 rounded-full bg-surface-elevated text-on-surface font-headline text-title-lg" aria-label="Increase AC hours">+</button>
+          </div>
+        </div>
+
+        <!-- Ceiling Fans -->
+        <div class="py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-12 h-12 rounded-full bg-scanner flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-on-scanner" aria-hidden="true">mode_fan</span>
+            </span>
+            <div>
+              <span class="font-label text-label-lg text-on-surface block">Ceiling Fans (×3)</span>
+              <span class="font-label text-label-sm text-on-surface-muted">75W each · Running</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="w-12 h-12 rounded-full bg-surface-elevated text-on-surface font-headline text-title-lg" aria-label="Decrease Fan hours">−</button>
+            <span class="w-16 text-center font-headline text-title-md tabular-nums">14h</span>
+            <button type="button" class="w-12 h-12 rounded-full bg-surface-elevated text-on-surface font-headline text-title-lg" aria-label="Increase Fan hours">+</button>
+          </div>
+        </div>
+
+        <!-- Refrigerator -->
+        <div class="py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-12 h-12 rounded-full bg-safe-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-on-safe-container" aria-hidden="true">kitchen</span>
+            </span>
+            <div>
+              <span class="font-label text-label-lg text-on-surface block">Refrigerator</span>
+              <span class="font-label text-label-sm text-on-surface-muted">180W · Always On</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="w-12 h-12 rounded-full bg-surface-elevated text-on-surface font-headline text-title-lg">−</button>
+            <span class="w-16 text-center font-headline text-title-md tabular-nums">24h</span>
+            <button type="button" class="w-12 h-12 rounded-full bg-surface-elevated text-on-surface font-headline text-title-lg">+</button>
+          </div>
+        </div>
+
+        <!-- Water Motor -->
+        <div class="py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-12 h-12 rounded-full bg-warning-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-on-warning-container" aria-hidden="true">water_pump</span>
+            </span>
+            <div>
+              <span class="font-label text-label-lg text-on-surface block">Water Motor (1 HP)</span>
+              <span class="font-label text-label-sm text-on-surface-muted">750W · Daily fill</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="w-12 h-12 rounded-full bg-surface-elevated text-on-surface font-headline text-title-lg">−</button>
+            <span class="w-16 text-center font-headline text-title-md tabular-nums">1.0h</span>
+            <button type="button" class="w-12 h-12 rounded-full bg-surface-elevated text-on-surface font-headline text-title-lg">+</button>
+          </div>
+        </div>
+
+        <!-- Electric Iron -->
+        <div class="py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-12 h-12 rounded-full bg-danger-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-on-danger-container" aria-hidden="true">iron</span>
+            </span>
+            <div>
+              <span class="font-label text-label-lg text-on-surface block">Electric Iron</span>
+              <span class="font-label text-label-sm text-on-surface-muted">1,000W · Avoid 6–10 PM</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="w-12 h-12 rounded-full bg-surface-elevated text-on-surface font-headline text-title-lg">−</button>
+            <span class="w-16 text-center font-headline text-title-md tabular-nums">0.5h</span>
+            <button type="button" class="w-12 h-12 rounded-full bg-surface-elevated text-on-surface font-headline text-title-lg">+</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Right Column: Dark Charcoal Rounded Summary Card (Inspired by Ref 4) + Top 3 Savings -->
+    <aside class="lg:col-span-5 flex flex-col gap-gutter-lg sticky top-28">
+      <article class="bg-lcd text-on-lcd rounded-xl p-gutter-xl soft-card flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-outline-strong">Projected Monthly Bill</span>
+          <span class="px-3 py-1 rounded-full bg-danger-container text-on-danger-container font-label text-label-sm">Above 200 kWh</span>
+        </div>
+
+        <div>
+          <p class="font-headline text-display-lg tabular-nums">Rs 13,480</p>
+          <p class="font-label text-label-md text-outline-strong tabular-nums mt-1">268 kWh / month · Avg Rs 50.3 / unit</p>
+        </div>
+
+        <div class="bg-safe-container text-on-safe-container rounded-lg p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <span class="font-label text-label-md font-semibold">Reduce 1 AC by 1.5 hrs/day</span>
+          <span class="font-headline text-title-md tabular-nums">Save Rs 4,850/mo</span>
+        </div>
+      </article>
+
+      <article class="bg-surface rounded-xl p-gutter-xl soft-card flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-title-lg text-on-surface">Top 3 Money-Saving Changes</h2>
+        <div class="flex flex-col divide-y divide-outline-subtle font-label text-label-md tabular-nums">
+          <div class="py-3 flex justify-between items-center">
+            <span class="text-on-surface">1. AC 26°C + 1.5h less</span>
+            <span class="px-3 py-1 rounded-full bg-safe-container text-on-safe-container font-semibold">−Rs 4,850</span>
+          </div>
+          <div class="py-3 flex justify-between items-center">
+            <span class="text-on-surface">2. Shift Iron off 6–10 PM</span>
+            <span class="px-3 py-1 rounded-full bg-safe-container text-on-safe-container font-semibold">−Rs 1,240</span>
+          </div>
+          <div class="py-3 flex justify-between items-center">
+            <span class="text-on-surface">3. Switch 3 Fans to BLDC</span>
+            <span class="px-3 py-1 rounded-full bg-safe-container text-on-safe-container font-semibold">−Rs 2,100</span>
+          </div>
+        </div>
+      </article>
+    </aside>
+
+  </main>
+
+
+
+</body></html>

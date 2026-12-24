@@ -1,0 +1,325 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bijli Buddy — AI Bill Scanner &amp; Auditor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#F4F1EC',
+        'on-background': '#18181B',
+        'surface': '#FFFFFF',
+        'on-surface': '#18181B',
+        'surface-elevated': '#F9F8F6',
+        'on-surface-elevated': '#18181B',
+        'on-surface-muted': '#525866',
+        'outline': '#E5E7EB',
+        'outline-strong': '#D1D5DB',
+        'outline-subtle': '#F0EDE6',
+        'lcd': '#18181B',
+        'on-lcd': '#FFFFFF',
+        'scanner': '#EEF4F8',
+        'on-scanner': '#18181B',
+        'scanner-deep': '#5B849B',
+        'on-scanner-deep': '#151515',
+        'primary': '#FF5A1F',
+        'on-primary': '#18181B',
+        'primary-container': '#FFF0EA',
+        'on-primary-container': '#9A2B05',
+        'safe': '#16A34A',
+        'on-safe': '#18181B',
+        'safe-container': '#E8F8EE',
+        'on-safe-container': '#14532D',
+        'warning': '#F59E0B',
+        'on-warning': '#18181B',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+        'danger-container': '#FEE2E2',
+        'on-danger-container': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Inter"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['38px', { lineHeight: '42px', letterSpacing: '-1.1px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .soft-card { box-shadow: 0 4px 24px rgba(24, 24, 27, 0.04); }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Airy Single-Row Desktop Header -->
+  <header class="sticky top-0 z-40 bg-background/95 border-b border-outline-subtle">
+    <div class="max-w-7xl mx-auto px-gutter-lg min-h-20 py-3 flex flex-wrap items-center justify-between gap-gutter-sm">
+      <a href="../home-desktop/HomeDashboardDesktop.html" class="flex items-center gap-gutter-sm shrink-0">
+        <span class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-primary text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+        </span>
+        <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Bijli Buddy</span>
+      </a>
+
+      <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-xs">
+        <a href="../home-desktop/HomeDashboardDesktop.html" class="px-gutter-md py-2.5 rounded-full text-on-surface-muted hover:text-on-surface hover:bg-surface font-label text-label-md transition-colors">Home</a>
+        <a href="../bill-scan-desktop/BillScanDesktop.html" aria-current="page" class="px-gutter-md py-2.5 rounded-full bg-lcd text-on-lcd font-label text-label-md">Scan</a>
+        <a href="../meter-desktop/MeterSplitterDesktop.html" class="px-gutter-md py-2.5 rounded-full text-on-surface-muted hover:text-on-surface hover:bg-surface font-label text-label-md transition-colors">Meter</a>
+        <a href="../calc-desktop/ApplianceCalcDesktop.html" class="px-gutter-md py-2.5 rounded-full text-on-surface-muted hover:text-on-surface hover:bg-surface font-label text-label-md transition-colors">Calc</a>
+        <a href="../solar-desktop/SolarGridDesktop.html" class="px-gutter-md py-2.5 rounded-full text-on-surface-muted hover:text-on-surface hover:bg-surface font-label text-label-md transition-colors">Solar</a>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <select aria-label="City and utility" class="min-h-11 pl-gutter-md pr-gutter-lg rounded-full bg-surface border-0 soft-card font-label text-label-md text-on-surface">
+          <option selected>Karachi — K-Electric</option>
+          <option>Lahore — LESCO</option>
+          <option>Islamabad — IESCO</option>
+          <option>Multan — MEPCO</option>
+        </select>
+
+        <div class="inline-flex items-center bg-surface rounded-full p-1 soft-card" role="group" aria-label="Mode toggle">
+          <a href="../asaan-mode-mobile/AsaanModeMobile.html" class="px-3 py-1.5 rounded-full font-label text-label-sm text-on-surface-muted hover:text-on-surface">Asaan</a>
+          <span class="px-3 py-1.5 rounded-full bg-lcd text-on-lcd font-label text-label-sm">Pro</span>
+        </div>
+
+        <button type="button" class="inline-flex items-center gap-gutter-xs min-h-11 px-gutter-md rounded-full bg-lcd text-on-lcd font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">android</span>
+          <span>Get APK</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+    <!-- Left Column: Calm Blue-Grey Viewfinder (Inspired by Ref 1) -->
+    <section class="lg:col-span-5 bg-scanner rounded-xl p-gutter-lg soft-card flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h1 class="font-headline text-headline-sm text-on-scanner" data-design-text-token="headline-sm">AI Bill Scanner</h1>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface text-on-surface font-label text-label-sm soft-card">
+          <span class="material-symbols-outlined text-on-safe-container text-label-md" aria-hidden="true">verified_user</span>
+          <span>Zero-Storage</span>
+        </span>
+      </div>
+
+      <!-- Viewfinder Backdrop -->
+      <div class="bg-scanner-deep rounded-lg p-gutter-lg flex flex-col items-center gap-gutter-md relative overflow-hidden">
+        <!-- Framed K-Electric Bill Card -->
+        <div class="w-full max-w-xs bg-surface rounded-md p-gutter-md soft-card relative">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-subtle">
+            <span class="font-headline text-label-md text-on-surface">K-ELECTRIC BILL</span>
+            <span class="font-label text-label-sm text-on-surface-muted tabular-nums">A/C ****4821</span>
+          </div>
+          <div class="py-3 flex flex-col gap-1.5 font-label text-label-sm text-on-surface-muted tabular-nums">
+            <div class="flex justify-between"><span>Units Consumed</span><span class="text-on-surface font-semibold">342 kWh</span></div>
+            <div class="flex justify-between"><span>Base Slab Cost</span><span class="text-on-surface">Rs 17,968</span></div>
+            <div class="flex justify-between"><span>FFCA + QTA</span><span class="text-on-surface">Rs 2,535</span></div>
+            <div class="flex justify-between"><span>Withholding Tax</span><span class="text-on-danger-container font-semibold">Rs 2,140</span></div>
+          </div>
+          <!-- Horizontal Laser Scan Line -->
+          <div class="absolute inset-x-0 top-1/2 h-1 bg-primary shadow-[0_0_14px_rgba(255,90,31,0.75)]"></div>
+        </div>
+
+        <!-- Progress Indicator (Ref 1 style) -->
+        <div class="w-full max-w-xs flex flex-col items-center gap-1.5">
+          <span class="px-3 py-1 rounded-full bg-surface text-on-surface font-label text-label-sm font-semibold">Auditing slabs... 60%</span>
+          <div class="w-full h-1.5 rounded-full bg-surface/30 overflow-hidden">
+            <div class="w-3/5 h-full rounded-full bg-surface"></div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="w-full min-h-12 px-gutter-lg rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center gap-gutter-sm hover:opacity-95">
+        <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+        <span>Take Photo / Upload Bill</span>
+      </button>
+
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <button id="btn-sample-safe" type="button" class="min-h-11 px-gutter-sm rounded-full bg-surface text-on-surface font-label text-label-sm soft-card">Try Protected Sample</button>
+        <button id="btn-sample-high" type="button" class="min-h-11 px-gutter-sm rounded-full bg-lcd text-on-lcd font-label text-label-sm">Try High-Bill Sample</button>
+      </div>
+    </section>
+
+    <!-- Right Column: Airy Borderless Audit Breakdown -->
+    <section class="lg:col-span-7 flex flex-col gap-gutter-lg">
+
+      <!-- Verdict + Floating Suno Pill -->
+      <article id="verdict-high" class="bg-surface rounded-xl p-gutter-xl soft-card flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-1">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-danger-container text-on-danger-container font-label text-label-sm w-fit">Overcharge Detected</span>
+          <h2 class="font-headline text-headline-md text-on-surface tabular-nums mt-1">Save Rs 2,966 on this bill</h2>
+          <p class="font-body text-body-md text-on-surface-muted">Printed Rs 27,147 vs Audited Rs 24,181 · A/C ****4821</p>
+        </div>
+
+        <button type="button" class="inline-flex items-center gap-gutter-sm min-h-12 px-gutter-lg rounded-full bg-primary text-on-primary font-label text-label-md soft-card">
+          <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">volume_up</span>
+          <span>Suno (Roman Urdu)</span>
+        </button>
+      </article>
+
+      <article id="verdict-safe" hidden class="bg-safe-container rounded-xl p-gutter-xl soft-card flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <span class="font-label text-label-sm text-on-safe-container font-semibold">Protected Slab Verified</span>
+          <h2 class="font-headline text-headline-md text-on-safe-container tabular-nums mt-1">Bill Safe Hai — Rs 4,120</h2>
+          <p class="font-body text-body-md text-on-safe-container">182 kWh matches NEPRA Protected tariff · Zero overbilling</p>
+        </div>
+        <button type="button" class="inline-flex items-center gap-gutter-sm min-h-12 px-gutter-lg rounded-full bg-primary text-on-primary font-label text-label-md">
+          <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">volume_up</span>
+          <span>Suno (Roman Urdu)</span>
+        </button>
+      </article>
+
+      <!-- Active Filer Mint Savings Pill -->
+      <div class="bg-safe-container rounded-lg p-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-10 h-10 rounded-full bg-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-on-safe-container" aria-hidden="true">savings</span>
+          </span>
+          <div>
+            <span class="font-label text-label-md text-on-safe-container font-semibold block">Active Tax Filer Alert</span>
+            <span class="font-label text-label-sm text-on-safe-container">Save 7.5% (Rs 2,140) on bills ≥ Rs 25,000</span>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-surface text-on-safe-container font-label text-label-sm font-semibold tabular-nums">-Rs 2,140</span>
+      </div>
+
+      <!-- Airy Borderless Comparison Rows -->
+      <article class="bg-surface rounded-xl p-gutter-xl soft-card flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-12 pb-gutter-sm border-b border-outline-subtle font-label text-label-sm text-on-surface-muted">
+          <span class="col-span-6">Charge Component</span>
+          <span class="col-span-3 text-right">Printed Bill</span>
+          <span class="col-span-3 text-right">Bijli Buddy</span>
+        </div>
+
+        <div class="flex flex-col divide-y divide-outline-subtle font-body text-body-md tabular-nums">
+          <div class="grid grid-cols-12 py-3 items-center">
+            <span class="col-span-6 text-on-surface">Base Slab Cost (342 kWh)</span>
+            <span class="col-span-3 text-right text-on-surface-muted">Rs 17,968</span>
+            <span class="col-span-3 text-right text-on-surface font-semibold">Rs 17,968</span>
+          </div>
+          <div class="grid grid-cols-12 py-3 items-center bg-danger-container/35 -mx-gutter-md px-gutter-md rounded-sm">
+            <span class="col-span-6 text-on-danger-container font-medium">Fixed kW Charge (+Rs 700 error)</span>
+            <span class="col-span-3 text-right text-on-danger-container line-through">Rs 1,200</span>
+            <span class="col-span-3 text-right text-on-safe-container font-semibold">Rs 500</span>
+          </div>
+          <div class="grid grid-cols-12 py-3 items-center">
+            <span class="col-span-6 text-on-surface">FFCA (Fuel Adjustment)</span>
+            <span class="col-span-3 text-right text-on-surface-muted">Rs 1,620</span>
+            <span class="col-span-3 text-right text-on-surface font-semibold">Rs 1,620</span>
+          </div>
+          <div class="grid grid-cols-12 py-3 items-center">
+            <span class="col-span-6 text-on-surface">QTA (Quarterly Adjustment)</span>
+            <span class="col-span-3 text-right text-on-surface-muted">Rs 915</span>
+            <span class="col-span-3 text-right text-on-surface font-semibold">Rs 915</span>
+          </div>
+          <div class="grid grid-cols-12 py-3 items-center">
+            <span class="col-span-6 text-on-surface">Electricity Duty (1.5%) + GST (18%)</span>
+            <span class="col-span-3 text-right text-on-surface-muted">Rs 3,269</span>
+            <span class="col-span-3 text-right text-on-surface font-semibold">Rs 3,143</span>
+          </div>
+          <div class="grid grid-cols-12 py-3 items-center">
+            <span class="col-span-6 text-on-surface">PTV Fee</span>
+            <span class="col-span-3 text-right text-on-surface-muted">Rs 35</span>
+            <span class="col-span-3 text-right text-on-surface font-semibold">Rs 35</span>
+          </div>
+          <div class="grid grid-cols-12 py-3 items-center bg-safe-container/60 -mx-gutter-md px-gutter-md rounded-sm">
+            <span class="col-span-6 text-on-safe-container font-medium">Withholding Tax (7.5% Filer Exempt)</span>
+            <span class="col-span-3 text-right text-on-danger-container line-through">Rs 2,140</span>
+            <span class="col-span-3 text-right text-on-safe-container font-semibold">Rs 0</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-outline-subtle">
+          <div>
+            <span class="font-label text-label-sm text-on-surface-muted block">Audited Total Payable</span>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums">Rs 24,181</span>
+          </div>
+          <button type="button" class="inline-flex items-center gap-gutter-sm min-h-12 px-gutter-lg rounded-full bg-surface-elevated text-on-surface font-label text-label-md hover:bg-outline-subtle">
+            <span class="material-symbols-outlined text-on-danger-container" aria-hidden="true">gavel</span>
+            <span>Draft Overbilling Complaint (118 / NEPRA)</span>
+          </button>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <script>
+    const btnSafe = document.getElementById('btn-sample-safe');
+    const btnHigh = document.getElementById('btn-sample-high');
+    const vSafe = document.getElementById('verdict-safe');
+    const vHigh = document.getElementById('verdict-high');
+    if (btnSafe && btnHigh) {
+      btnSafe.addEventListener('click', () => { vSafe.hidden = false; vHigh.hidden = true; });
+      btnHigh.addEventListener('click', () => { vHigh.hidden = false; vSafe.hidden = true; });
+    }
+  </script>
+
+
+</body></html>

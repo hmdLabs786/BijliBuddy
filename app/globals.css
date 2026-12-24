@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Fonts */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-plus-jakarta-sans), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Canvas & Surfaces */
+  --color-background: #F4F1EC;
+  --color-on-background: #18181B;
+  --color-surface: #FFFFFF;
+  --color-on-surface: #18181B;
+  --color-surface-elevated: #F9F8F6;
+  --color-on-surface-elevated: #18181B;
+  --color-on-surface-muted: #525866;
+  --color-muted: #6B7280;
+
+  /* Outlines */
+  --color-outline: #E5E7EB;
+  --color-outline-strong: #D1D5DB;
+  --color-outline-subtle: #F0EDE6;
+
+  /* Dark Floating Charcoal Elements */
+  --color-lcd: #18181B;
+  --color-on-lcd: #FFFFFF;
+
+  /* Scanner Surface */
+  --color-scanner: #EEF4F8;
+  --color-on-scanner: #18181B;
+  --color-scanner-deep: #5B849B;
+  --color-on-scanner-deep: #151515;
+
+  /* Warm Solar Orange (Primary) */
+  --color-primary: #FF5A1F;
+  --color-on-primary: #18181B;
+  --color-primary-container: #FFF0EA;
+  --color-on-primary-container: #9A2B05;
+
+  /* Botanical Green (Safe / Savings) */
+  --color-safe: #16A34A;
+  --color-on-safe: #18181B;
+  --color-safe-container: #E8F8EE;
+  --color-on-safe-container: #14532D;
+
+  /* Warm Amber (Warning) */
+  --color-warning: #F59E0B;
+  --color-on-warning: #18181B;
+  --color-warning-container: #FEF3C7;
+  --color-on-warning-container: #78350F;
+
+  /* Soft Coral Red (Danger / Outage / Overcharge) */
+  --color-danger: #EF4444;
+  --color-on-danger: #1C1C1C;
+  --color-danger-container: #FEE2E2;
+  --color-on-danger-container: #7F1D1D;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-card: 24px;
+  --radius-card-lg: 28px;
+  --radius-tile: 20px;
+
+  /* Elevation */
+  --shadow-card: 0 4px 24px rgba(24, 24, 27, 0.04);
+  --shadow-dock: 0 12px 32px rgba(24, 24, 27, 0.16);
+
+  /* Motion */
+  --ease-calm: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-background);
+    color: var(--color-on-background);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+@utility tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility card-surface {
+  background-color: var(--color-surface);
+  border-radius: 24px;
+  box-shadow: 0 4px 24px rgba(24, 24, 27, 0.04);
+}
