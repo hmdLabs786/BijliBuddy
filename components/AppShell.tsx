@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Home,
@@ -10,17 +10,38 @@ import {
   Sun,
   Smartphone,
   X,
+  FolderOpen,
+  Plus,
+  Trash2,
+  Download,
+  RotateCcw,
+  BookmarkCheck,
 } from "lucide-react";
 import {
   auditScannedBill,
+  estimateMonthlyBill,
   type AuditResult,
   type ScannedBillData,
   type UtilityCode,
 } from "@/lib/tariff-engine";
 import { SAMPLE_BILL_SHAHEEN_179 } from "@/lib/sample-bills";
-import { findFeederByName, type FeederInfo } from "@/lib/mock-feeders";
+import { findFeederByName, KARACHI_FEEDERS, type FeederInfo } from "@/lib/mock-feeders";
 import { UTILITY_CODES, type ExplainLanguage } from "@/lib/validation";
 import { getTranslations } from "@/lib/i18n";
+import {
+  cloneDefaultAppliances,
+  computeApplianceMonthlyUnits,
+  createDefaultWorkspace,
+  exportWorkspaceJson,
+  generateId,
+  loadWorkspace,
+  saveWorkspace,
+  STORAGE_KEY,
+  type ApplianceItem,
+  type HomeProfile,
+  type SavedBillRecord,
+  type WorkspaceState,
+} from "@/lib/store";
 import { HomeView, type AppTab } from "./views/HomeView";
 import { ScanView } from "./views/ScanView";
 import { AsaanView } from "./views/AsaanView";
@@ -48,27 +69,246 @@ const LANG_OPTIONS: Array<{ id: ExplainLanguage; label: string }> = [
 const PILL_SPRING = { type: "spring" as const, stiffness: 420, damping: 34 };
 
 export function AppShell() {
-  const initialAudit = useMemo(() => auditScannedBill(SAMPLE_BILL_SHAHEEN_179), []);
+  const [workspace, setWorkspace] = useState<WorkspaceState>(() =>
+    createDefaultWorkspace()
+  );
+  const [hydrated, setHydrated] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AppTab>("home");
-  const [utility, setUtility] = useState<UtilityCode>("KE");
   const [mode, setMode] = useState<"pro" | "asaan">("pro");
   const [language, setLanguage] = useState<ExplainLanguage>("roman");
-  const [bill, setBill] = useState<ScannedBillData>(SAMPLE_BILL_SHAHEEN_179);
-  const [audit, setAudit] = useState<AuditResult>(initialAudit);
-  const [feeder, setFeeder] = useState<FeederInfo>(() =>
-    findFeederByName(SAMPLE_BILL_SHAHEEN_179.feeder_name)
-  );
   const [apkModalOpen, setApkModalOpen] = useState(false);
+  const [recordsOpen, setRecordsOpen] = useState(false);
+
+  // Add Home form inside My Records modal
+  const [newHomeName, setNewHomeName] = useState("");
+  const [newHomeUtility, setNewHomeUtility] = useState<UtilityCode>("KE");
+  const [newHomeFeeder, setNewHomeFeeder] = useState<string>(KARACHI_FEEDERS[0].name);
+
+  // Hydrate from localStorage on mount & listen for cross-tab changes
+  useEffect(() => {
+    setWorkspace(loadWorkspace());
+    setHydrated(true);
+
+    const onStorage = (ev: StorageEvent) => {
+      if (ev.key === STORAGE_KEY) {
+        setWorkspace(loadWorkspace());
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  // Persist changes to localStorage after hydration
+  useEffect(() => {
+    if (!hydrated) return;
+    saveWorkspace(workspace);
+  }, [workspace, hydrated]);
+
+  const activeHome: HomeProfile = useMemo(
+    () =>
+      workspace.profiles.find((p) => p.id === workspace.activeHomeId) ??
+      workspace.profiles[0],
+    [workspace.profiles, workspace.activeHomeId]
+  );
+
+  const homeBills = useMemo(
+    () => workspace.savedBills.filter((b) => b.homeId === activeHome.id),
+    [workspace.savedBills, activeHome.id]
+  );
+
+  const homeReadings = useMemo(
+    () => workspace.meterReadings.filter((r) => r.homeId === activeHome.id),
+    [workspace.meterReadings, activeHome.id]
+  );
+
+  const fallbackAudit = useMemo(() => auditScannedBill(SAMPLE_BILL_SHAHEEN_179), []);
+  const activeBillRecord = homeBills[0];
+  const bill: ScannedBillData = activeBillRecord?.scanned ?? SAMPLE_BILL_SHAHEEN_179;
+  const audit: AuditResult = activeBillRecord?.audit ?? fallbackAudit;
+
+  const feeder: FeederInfo = useMemo(
+    () => findFeederByName(activeHome.feederName || bill.feeder_name),
+    [activeHome.feederName, bill.feeder_name]
+  );
+
+  const calcMonthlyUnits = useMemo(
+    () => computeApplianceMonthlyUnits(activeHome.appliances),
+    [activeHome.appliances]
+  );
+
+  const calcEstimatePkr = useMemo(
+    () =>
+      estimateMonthlyBill(calcMonthlyUnits, { utility: activeHome.utility })
+        .totalPayableWithinDueDate,
+    [calcMonthlyUnits, activeHome.utility]
+  );
 
   const t = getTranslations(language);
   const isRtl = language === "ur";
 
   const handleBillLoaded = (scanned: ScannedBillData, nextAudit: AuditResult) => {
-    setBill(scanned);
-    setAudit(nextAudit);
-    setUtility(scanned.utility);
-    setFeeder(findFeederByName(scanned.feeder_name));
+    const isSample =
+      scanned.feeder_name === "Shaheen" &&
+      scanned.account_number_last4 === "5678" &&
+      scanned.units_consumed_kwh === 179;
+
+    const record: SavedBillRecord = {
+      id: generateId("bill"),
+      homeId: activeHome.id,
+      savedAt: new Date().toISOString(),
+      billingMonth: scanned.billing_month,
+      utility: scanned.utility,
+      units: scanned.units_consumed_kwh,
+      printedTotalPkr: Math.round(
+        scanned.printed_charges.total_payable_within_due_date
+      ),
+      auditedTotalPkr: Math.round(
+        nextAudit.expectedEstimate.totalPayableWithinDueDate
+      ),
+      isSample,
+      scanned,
+      audit: nextAudit,
+    };
+
+    setWorkspace((prev) => ({
+      ...prev,
+      demoMode: isSample ? prev.demoMode : false,
+      savedBills: [record, ...prev.savedBills],
+      profiles: prev.profiles.map((p) =>
+        p.id === activeHome.id
+          ? { ...p, utility: scanned.utility, feederName: scanned.feeder_name }
+          : p
+      ),
+    }));
+  };
+
+  const handleUtilityChange = (utility: UtilityCode) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) =>
+        p.id === activeHome.id ? { ...p, utility } : p
+      ),
+    }));
+  };
+
+  const handleSelectFeeder = (nextFeeder: FeederInfo) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) =>
+        p.id === activeHome.id ? { ...p, feederName: nextFeeder.name } : p
+      ),
+    }));
+  };
+
+  const handleChangeAppliances = (next: ApplianceItem[]) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) =>
+        p.id === activeHome.id ? { ...p, appliances: next } : p
+      ),
+    }));
+  };
+
+  const handleAddReading = (readingKwh: number, source: "manual" | "photo") => {
+    setWorkspace((prev) => ({
+      ...prev,
+      demoMode: false,
+      meterReadings: [
+        {
+          id: generateId("mtr"),
+          homeId: activeHome.id,
+          date: new Date().toISOString(),
+          readingKwh,
+          source,
+        },
+        ...prev.meterReadings,
+      ],
+    }));
+  };
+
+  const handleDeleteReading = (id: string) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      meterReadings: prev.meterReadings.filter((r) => r.id !== id),
+    }));
+  };
+
+  const handleDeleteBill = (id: string) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      savedBills: prev.savedBills.filter((b) => b.id !== id),
+    }));
+  };
+
+  const handleAddHome = () => {
+    const trimmed = newHomeName.trim();
+    if (!trimmed) return;
+    const id = generateId("home");
+    const profile: HomeProfile = {
+      id,
+      name: trimmed,
+      utility: newHomeUtility,
+      feederName: newHomeFeeder,
+      appliances: cloneDefaultAppliances(),
+      createdAt: new Date().toISOString(),
+    };
+    setWorkspace((prev) => ({
+      ...prev,
+      activeHomeId: id,
+      profiles: [...prev.profiles, profile],
+    }));
+    setNewHomeName("");
+  };
+
+  const handleDeleteHome = (id: string) => {
+    setWorkspace((prev) => {
+      if (prev.profiles.length <= 1) return prev;
+      const nextProfiles = prev.profiles.filter((p) => p.id !== id);
+      return {
+        ...prev,
+        profiles: nextProfiles,
+        activeHomeId:
+          prev.activeHomeId === id ? nextProfiles[0].id : prev.activeHomeId,
+        savedBills: prev.savedBills.filter((b) => b.homeId !== id),
+        meterReadings: prev.meterReadings.filter((r) => r.homeId !== id),
+      };
+    });
+  };
+
+  const handleStartFresh = () => {
+    setWorkspace((prev) => ({
+      ...prev,
+      demoMode: false,
+      savedBills: prev.savedBills.filter((b) => !b.isSample),
+    }));
+  };
+
+  const handleSaveSampleToHistory = () => {
+    setWorkspace((prev) => ({
+      ...prev,
+      demoMode: false,
+      savedBills: prev.savedBills.map((b) =>
+        b.homeId === activeHome.id ? { ...b, isSample: false } : b
+      ),
+    }));
+  };
+
+  const handleExportJson = () => {
+    const blob = new Blob([exportWorkspaceJson(workspace)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "bijli-buddy-records.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleClearAll = () => {
+    setWorkspace(createDefaultWorkspace());
+    setRecordsOpen(false);
   };
 
   const handleAsaanNavigate = (tab: AppTab) => {
@@ -139,14 +379,24 @@ export function AppShell() {
             })}
           </nav>
 
-          {/* Right: Utility Chip + Asaan/Pro + Sliding Language Pill + Get APK */}
+          {/* Right: Home Switcher + Utility + Asaan/Pro + Lang + Get APK */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setRecordsOpen(true)}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface px-3.5 text-xs font-bold text-on-surface shadow-card transition-colors hover:bg-primary-container"
+              title="Switch Home & My Records"
+            >
+              <FolderOpen className="h-3.5 w-3.5 text-primary" />
+              <span className="max-w-24 truncate">{activeHome.name}</span>
+            </button>
+
             <select
-              value={utility}
-              onChange={(e) => setUtility(e.target.value as UtilityCode)}
+              value={activeHome.utility}
+              onChange={(e) => handleUtilityChange(e.target.value as UtilityCode)}
               aria-label="Select utility company"
               dir="ltr"
-              className="hidden min-h-10 rounded-full bg-surface px-3.5 text-xs font-bold text-on-surface shadow-card outline-none sm:inline-block"
+              className="hidden min-h-10 rounded-full bg-surface px-3 text-xs font-bold text-on-surface shadow-card outline-none sm:inline-block"
             >
               {UTILITY_CODES.map((code) => (
                 <option key={code} value={code}>
@@ -200,7 +450,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setApkModalOpen(true)}
-              className="hidden min-h-10 items-center gap-1.5 rounded-full border border-outline-strong bg-surface px-4 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-elevated sm:inline-flex"
+              className="hidden min-h-10 items-center gap-1.5 rounded-full border border-outline-strong bg-surface px-4 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-elevated xl:inline-flex"
             >
               <Smartphone className="h-3.5 w-3.5" />
               {t.header.getApk}
@@ -209,11 +459,38 @@ export function AppShell() {
         </div>
       </header>
 
-      {/* Main Content with Smooth AnimatePresence Page Transitions */}
-      <main className="mx-auto max-w-[1280px] px-5 pb-32 pt-4 sm:px-6 lg:pb-16 lg:pt-6">
+      {/* Main Content */}
+      <main className="mx-auto max-w-[1280px] px-5 pb-32 pt-3 sm:px-6 lg:pb-16 lg:pt-5">
+        {/* Subtle Sample Data Active Banner */}
+        {workspace.demoMode && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-warning-container px-5 py-3 text-xs font-semibold text-on-warning-container">
+            <span>
+              Sample Data Active — viewing preloaded K-Electric demo bill for {activeHome.name}.
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleSaveSampleToHistory}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-surface px-3 text-xs font-bold text-on-surface shadow-card"
+              >
+                <BookmarkCheck className="h-3.5 w-3.5 text-safe" />
+                Save to My History
+              </button>
+              <button
+                type="button"
+                onClick={handleStartFresh}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-lcd px-3 text-xs font-bold text-on-lcd"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Start Fresh
+              </button>
+            </div>
+          </div>
+        )}
+
         <AnimatePresence mode="wait">
           <motion.div
-            key={`${viewKey}-${language}`}
+            key={`${viewKey}-${language}-${activeHome.id}`}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
@@ -235,6 +512,9 @@ export function AppShell() {
                 feeder={feeder}
                 language={language}
                 t={t}
+                savedBills={homeBills}
+                meterReadings={homeReadings}
+                onOpenRecords={() => setRecordsOpen(true)}
                 onNavigate={setActiveTab}
               />
             ) : activeTab === "scan" ? (
@@ -246,22 +526,41 @@ export function AppShell() {
                 onBillLoaded={handleBillLoaded}
               />
             ) : activeTab === "calc" ? (
-              <CalcView utility={utility} t={t} />
+              <CalcView
+                utility={activeHome.utility}
+                t={t}
+                appliances={activeHome.appliances}
+                onChangeAppliances={handleChangeAppliances}
+                onSyncToSolar={() =>
+                  setWorkspace((prev) => ({ ...prev, solarSource: "calc" }))
+                }
+              />
             ) : activeTab === "meter" ? (
-              <MeterView bill={bill} t={t} />
+              <MeterView
+                bill={bill}
+                t={t}
+                meterReadings={homeReadings}
+                onAddReading={handleAddReading}
+                onDeleteReading={handleDeleteReading}
+              />
             ) : (
               <SolarView
                 bill={bill}
                 feeder={feeder}
                 t={t}
-                onSelectFeeder={setFeeder}
+                calcEstimatePkr={calcEstimatePkr}
+                solarSource={workspace.solarSource}
+                onChangeSolarSource={(src) =>
+                  setWorkspace((prev) => ({ ...prev, solarSource: src }))
+                }
+                onSelectFeeder={handleSelectFeeder}
               />
             )}
           </motion.div>
         </AnimatePresence>
       </main>
 
-      {/* Mobile Floating Charcoal Pill Bottom Dock with Sliding Circle */}
+      {/* Mobile Floating Charcoal Pill Bottom Dock */}
       <nav
         dir="ltr"
         className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-lcd px-2.5 py-2 shadow-dock lg:hidden"
@@ -295,6 +594,171 @@ export function AppShell() {
           );
         })}
       </nav>
+
+      {/* My Records & Home Profiles Drawer / Modal */}
+      {recordsOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-lcd/50 p-4 backdrop-blur-sm">
+          <div className="card-surface max-h-[85vh] w-full max-w-xl overflow-y-auto p-7 space-y-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <FolderOpen className="h-5 w-5 text-primary" />
+                <h2 className="font-display text-xl font-bold text-on-surface">
+                  My Homes & Saved Records
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRecordsOpen(false)}
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-elevated text-on-surface"
+                aria-label="Close records modal"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Home Profiles List */}
+            <div className="space-y-2.5">
+              <p className="text-xs font-bold uppercase tracking-wide text-on-surface-muted">
+                Home Profiles ({workspace.profiles.length})
+              </p>
+              {workspace.profiles.map((p) => {
+                const isActive = p.id === workspace.activeHomeId;
+                return (
+                  <div
+                    key={p.id}
+                    className={`flex items-center justify-between rounded-[18px] p-3.5 ${
+                      isActive ? "bg-lcd text-on-lcd" : "bg-surface-elevated text-on-surface"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setWorkspace((prev) => ({ ...prev, activeHomeId: p.id }))
+                      }
+                      className="flex-1 text-start"
+                    >
+                      <p className="font-display text-sm font-bold">{p.name}</p>
+                      <p className={`text-xs ${isActive ? "text-white/70" : "text-on-surface-muted"}`}>
+                        {p.utility} · {p.feederName}
+                      </p>
+                    </button>
+                    {workspace.profiles.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteHome(p.id)}
+                        className="ml-2 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-danger/20"
+                        aria-label={`Delete ${p.name}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* + Add Home inline form */}
+              <div className="grid gap-2 pt-2 sm:grid-cols-3">
+                <input
+                  type="text"
+                  placeholder="Home name (e.g. Ammi's)"
+                  value={newHomeName}
+                  onChange={(e) => setNewHomeName(e.target.value)}
+                  className="min-h-11 rounded-[14px] bg-surface-elevated px-3 text-sm text-on-surface outline-none"
+                />
+                <select
+                  value={newHomeUtility}
+                  onChange={(e) => setNewHomeUtility(e.target.value as UtilityCode)}
+                  className="min-h-11 rounded-[14px] bg-surface-elevated px-3 text-xs font-bold text-on-surface outline-none"
+                >
+                  {UTILITY_CODES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                <div className="flex gap-2">
+                  <select
+                    value={newHomeFeeder}
+                    onChange={(e) => setNewHomeFeeder(e.target.value)}
+                    className="min-h-11 flex-1 rounded-[14px] bg-surface-elevated px-2 text-xs font-semibold text-on-surface outline-none"
+                  >
+                    {KARACHI_FEEDERS.map((f) => (
+                      <option key={f.id} value={f.name}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleAddHome}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary"
+                    aria-label="Add home"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Saved Bills History */}
+            <div className="space-y-2 border-t border-outline-subtle pt-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-on-surface-muted">
+                Saved Bills for {activeHome.name} ({homeBills.length})
+              </p>
+              {homeBills.length === 0 ? (
+                <p className="text-xs text-on-surface-muted">No saved bills yet.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {homeBills.map((b) => (
+                    <li
+                      key={b.id}
+                      className="flex items-center justify-between rounded-[16px] bg-surface-elevated px-4 py-2.5 text-sm"
+                    >
+                      <div>
+                        <p className="font-semibold text-on-surface">
+                          {b.billingMonth} · {b.units} kWh
+                        </p>
+                        <p className="text-xs text-on-surface-muted tabular-nums">
+                          Printed Rs {b.printedTotalPkr.toLocaleString("en-US")} · Audit Rs{" "}
+                          {b.auditedTotalPkr.toLocaleString("en-US")}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteBill(b.id)}
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-on-surface-muted hover:bg-danger-container hover:text-danger"
+                        aria-label="Delete saved bill"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {/* Export / Reset */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-outline-subtle pt-4">
+              <button
+                type="button"
+                onClick={handleExportJson}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface-elevated px-4 text-xs font-bold text-on-surface hover:bg-safe-container"
+              >
+                <Download className="h-4 w-4 text-safe" />
+                Export JSON
+              </button>
+              <button
+                type="button"
+                onClick={handleClearAll}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-danger-container px-4 text-xs font-bold text-on-danger-container"
+              >
+                <RotateCcw className="h-4 w-4" />
+                Reset Workspace
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Get APK Modal */}
       {apkModalOpen && (

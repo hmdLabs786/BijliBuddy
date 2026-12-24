@@ -31,6 +31,7 @@ import {
 import { speakText } from "@/lib/api-client";
 import type { ExplainLanguage } from "@/lib/validation";
 import type { Translations } from "@/lib/i18n";
+import type { MeterReadingRecord, SavedBillRecord } from "@/lib/store";
 
 export type AppTab = "home" | "scan" | "meter" | "calc" | "solar";
 
@@ -40,6 +41,9 @@ interface HomeViewProps {
   feeder: FeederInfo;
   language: ExplainLanguage;
   t: Translations;
+  savedBills: SavedBillRecord[];
+  meterReadings: MeterReadingRecord[];
+  onOpenRecords: () => void;
   onNavigate: (tab: AppTab) => void;
 }
 
@@ -53,7 +57,17 @@ const SEVEN_DAY_TREND = [
   { label: "Sun", units: 5.5 },
 ];
 
-export function HomeView({ bill, audit, feeder, language, t, onNavigate }: HomeViewProps) {
+export function HomeView({
+  bill,
+  audit,
+  feeder,
+  language,
+  t,
+  savedBills,
+  meterReadings,
+  onOpenRecords,
+  onNavigate,
+}: HomeViewProps) {
   const [prepReminder, setPrepReminder] = useState(true);
   const [chartRange, setChartRange] = useState<"7d" | "6m">("6m");
   const [now, setNow] = useState<Date>(() => new Date());
@@ -453,6 +467,96 @@ export function HomeView({ bill, audit, feeder, language, t, onNavigate }: HomeV
               />
             </AreaChart>
           </ResponsiveContainer>
+        </div>
+      </section>
+
+      {/* Live Saved Records Card */}
+      <section className="card-surface p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-on-surface">
+              Saved Records
+            </h2>
+            <p className="text-xs text-on-surface-muted">
+              Stored locally in your browser · {savedBills.length} bills · {meterReadings.length} meter readings
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenRecords}
+            className="min-h-10 rounded-full bg-surface-elevated px-4 text-xs font-bold text-on-surface transition-colors hover:bg-primary-container"
+          >
+            Manage My Records
+          </button>
+        </div>
+
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
+          <div className="rounded-[20px] bg-surface-elevated p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-on-surface-muted">
+              Recent Bills
+            </p>
+            {savedBills.length === 0 ? (
+              <p className="mt-2 text-xs text-on-surface-muted">
+                No saved bills yet. Scan a bill to add it here.
+              </p>
+            ) : (
+              <ul className="mt-2.5 space-y-2">
+                {savedBills.slice(0, 3).map((rec) => (
+                  <li
+                    key={rec.id}
+                    className="flex items-center justify-between text-sm"
+                  >
+                    <span className="font-medium text-on-surface">
+                      {rec.billingMonth} · {rec.units} kWh
+                      {rec.isSample && (
+                        <span className="ml-1.5 rounded-full bg-warning-container px-2 py-0.5 text-[10px] font-bold text-on-warning-container">
+                          Sample
+                        </span>
+                      )}
+                    </span>
+                    <span dir="ltr" className="font-bold text-on-surface tabular-nums">
+                      Rs {rec.printedTotalPkr.toLocaleString("en-US")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="rounded-[20px] bg-surface-elevated p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-on-surface-muted">
+              Recent Meter Readings
+            </p>
+            {meterReadings.length === 0 ? (
+              <p className="mt-2 text-xs text-on-surface-muted">
+                No meter readings logged yet. Open Meter tab to snap a photo or enter digits.
+              </p>
+            ) : (
+              <ul className="mt-2.5 space-y-2">
+                {meterReadings
+                  .slice()
+                  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+                  .slice(0, 3)
+                  .map((r) => (
+                    <li
+                      key={r.id}
+                      className="flex items-center justify-between text-sm"
+                    >
+                      <span className="text-on-surface-muted tabular-nums">
+                        {new Date(r.date).toLocaleDateString("en-PK", {
+                          day: "2-digit",
+                          month: "short",
+                        })}{" "}
+                        · {r.source}
+                      </span>
+                      <span dir="ltr" className="font-bold text-on-surface tabular-nums">
+                        {r.readingKwh.toLocaleString("en-US")} kWh
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </div>
         </div>
       </section>
     </div>

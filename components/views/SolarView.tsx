@@ -29,18 +29,29 @@ interface SolarViewProps {
   bill: ScannedBillData;
   feeder: FeederInfo;
   t: Translations;
+  calcEstimatePkr: number;
+  solarSource: "bill" | "calc";
+  onChangeSolarSource: (src: "bill" | "calc") => void;
   onSelectFeeder: (feeder: FeederInfo) => void;
 }
 
-export function SolarView({ bill, feeder, t, onSelectFeeder }: SolarViewProps) {
+export function SolarView({
+  bill,
+  feeder,
+  t,
+  calcEstimatePkr,
+  solarSource,
+  onChangeSolarSource,
+  onSelectFeeder,
+}: SolarViewProps) {
   const [includeUpsCost, setIncludeUpsCost] = useState(false);
 
   const timeline = useMemo(() => buildHourlyTimeline(feeder), [feeder]);
 
-  const baseMonthlyBill = Math.max(
-    Math.round(bill.printed_charges.total_payable_within_due_date),
-    12_000
-  );
+  const baseMonthlyBill =
+    solarSource === "calc"
+      ? Math.max(0, Math.round(calcEstimatePkr))
+      : Math.max(0, Math.round(bill.printed_charges.total_payable_within_due_date));
   const upsOutageExtra = includeUpsCost ? 3_500 : 0;
   const effectiveMonthlySpend = baseMonthlyBill + upsOutageExtra;
 
@@ -159,11 +170,35 @@ export function SolarView({ bill, feeder, t, onSelectFeeder }: SolarViewProps) {
       <div className="grid gap-6 md:grid-cols-2">
         <section className="card-surface flex flex-col justify-between p-7">
           <div>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 rounded-full bg-surface-elevated px-3.5 py-1.5 text-xs font-semibold text-on-surface">
                 <Zap className="h-3.5 w-3.5 text-danger" />
                 {t.solar.gridSpend}
               </span>
+              <div className="inline-flex rounded-full bg-surface-elevated p-0.5 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => onChangeSolarSource("bill")}
+                  className={`rounded-full px-3 py-1 transition-colors ${
+                    solarSource === "bill"
+                      ? "bg-lcd text-on-lcd"
+                      : "text-on-surface-muted hover:text-on-surface"
+                  }`}
+                >
+                  Latest Bill
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeSolarSource("calc")}
+                  className={`rounded-full px-3 py-1 transition-colors ${
+                    solarSource === "calc"
+                      ? "bg-lcd text-on-lcd"
+                      : "text-on-surface-muted hover:text-on-surface"
+                  }`}
+                >
+                  Calculator Estimate
+                </button>
+              </div>
             </div>
             <p dir="ltr" className="mt-4 inline-block font-display text-[40px] font-bold leading-none text-on-surface tabular-nums">
               Rs {effectiveMonthlySpend.toLocaleString("en-US")}

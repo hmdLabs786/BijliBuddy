@@ -12,39 +12,35 @@ import {
   Plus,
   Sparkles,
   TrendingDown,
+  Trash2,
+  Power,
+  Send,
+  Plug,
+  X,
 } from "lucide-react";
 import {
   calculateSlabJumpSavings,
   estimateMonthlyBill,
   type UtilityCode,
 } from "@/lib/tariff-engine";
+import {
+  APPLIANCE_PRESETS,
+  computeApplianceMonthlyUnits,
+  generateId,
+  type ApplianceIconKind,
+  type ApplianceItem,
+} from "@/lib/store";
 import type { Translations } from "@/lib/i18n";
 
 interface CalcViewProps {
   utility: UtilityCode;
   t: Translations;
+  appliances: ApplianceItem[];
+  onChangeAppliances: (next: ApplianceItem[]) => void;
+  onSyncToSolar: () => void;
 }
 
-interface ApplianceItem {
-  id: string;
-  name: string;
-  subtitle: string;
-  watts: number;
-  qty: number;
-  hoursPerDay: number;
-  icon: "ac" | "fan" | "fridge" | "motor" | "iron" | "led";
-}
-
-const INITIAL_APPLIANCES: ApplianceItem[] = [
-  { id: "ac", name: "Inverter AC (1.5 Ton)", subtitle: "1,100 W avg", watts: 1100, qty: 1, hoursPerDay: 4, icon: "ac" },
-  { id: "fan", name: "Ceiling Fans", subtitle: "70 W each", watts: 70, qty: 3, hoursPerDay: 12, icon: "fan" },
-  { id: "fridge", name: "Inverter Fridge", subtitle: "140 W avg", watts: 140, qty: 1, hoursPerDay: 14, icon: "fridge" },
-  { id: "motor", name: "Water Motor (1 HP)", subtitle: "750 W", watts: 750, qty: 1, hoursPerDay: 0.5, icon: "motor" },
-  { id: "iron", name: "Electric Iron", subtitle: "1,000 W", watts: 1000, qty: 1, hoursPerDay: 0.5, icon: "iron" },
-  { id: "led", name: "LED Lights", subtitle: "12 W each", watts: 12, qty: 6, hoursPerDay: 6, icon: "led" },
-];
-
-function renderIcon(kind: ApplianceItem["icon"]) {
+function renderIcon(kind: ApplianceIconKind) {
   const cls = "h-5 w-5 text-on-surface";
   switch (kind) {
     case "ac":
@@ -59,30 +55,91 @@ function renderIcon(kind: ApplianceItem["icon"]) {
       return <Shirt className={cls} />;
     case "led":
       return <Lightbulb className={cls} />;
+    default:
+      return <Plug className={cls} />;
   }
 }
 
-export function CalcView({ utility, t }: CalcViewProps) {
-  const [items, setItems] = useState<ApplianceItem[]>(INITIAL_APPLIANCES);
+export function CalcView({
+  utility,
+  t,
+  appliances,
+  onChangeAppliances,
+  onSyncToSolar,
+}: CalcViewProps) {
+  const [showAdd, setShowAdd] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newWatts, setNewWatts] = useState("1200");
+  const [newQty, setNewQty] = useState("1");
+  const [newHours, setNewHours] = useState("1");
+  const [newIcon, setNewIcon] = useState<ApplianceIconKind>("custom");
+  const [syncedToast, setSyncedToast] = useState(false);
 
-  const updateItem = (id: string, patch: Partial<Pick<ApplianceItem, "qty" | "hoursPerDay">>) => {
-    setItems((prev) =>
-      prev.map((item) => {
+  const updateItem = (id: string, patch: Partial<ApplianceItem>) => {
+    onChangeAppliances(
+      appliances.map((item) => {
         if (item.id !== id) return item;
-        const qty = patch.qty !== undefined ? Math.max(0, Math.min(20, patch.qty)) : item.qty;
+        const qty =
+          patch.qty !== undefined ? Math.max(0, Math.min(50, patch.qty)) : item.qty;
         const hoursPerDay =
           patch.hoursPerDay !== undefined
             ? Math.max(0, Math.min(24, Math.round(patch.hoursPerDay * 2) / 2))
             : item.hoursPerDay;
-        return { ...item, qty, hoursPerDay };
+        const watts =
+          patch.watts !== undefined
+            ? Math.max(0, Math.min(25_000, patch.watts))
+            : item.watts;
+        return { ...item, ...patch, qty, hoursPerDay, watts };
       })
     );
   };
 
-  const monthlyUnits = useMemo(() => {
-    const raw = items.reduce((sum, item) => sum + (item.watts * item.qty * item.hoursPerDay * 30) / 1000, 0);
-    return Math.round(raw);
-  }, [items]);
+  const deleteItem = (id: string) => {
+    onChangeAppliances(appliances.filter((a) => a.id !== id));
+  };
+
+  const addAppliance = (preset?: {
+    name: string;
+    watts: number;
+    qty: number;
+    hoursPerDay: number;
+    icon: ApplianceIconKind;
+  }) => {
+    const item: ApplianceItem = preset
+      ? {
+          id: generateId("app"),
+          name: preset.name,
+          watts: preset.watts,
+          qty: preset.qty,
+          hoursPerDay: preset.hoursPerDay,
+          enabled: true,
+          icon: preset.icon,
+        }
+      : {
+          id: generateId("app"),
+          name: newName.trim() || "Custom Appliance",
+          watts: Math.max(1, Number(newWatts) || 100),
+          qty: Math.max(1, Number(newQty) || 1),
+          hoursPerDay: Math.max(0.5, Math.min(24, Number(newHours) || 1)),
+          enabled: true,
+          icon: newIcon,
+        };
+
+    onChangeAppliances([...appliances, item]);
+    if (!preset) {
+      setNewName("");
+      setNewWatts("1200");
+      setNewQty("1");
+      setNewHours("1");
+      setNewIcon("custom");
+      setShowAdd(false);
+    }
+  };
+
+  const monthlyUnits = useMemo(
+    () => computeApplianceMonthlyUnits(appliances),
+    [appliances]
+  );
 
   const estimate = useMemo(
     () => estimateMonthlyBill(monthlyUnits, { utility }),
@@ -98,13 +155,16 @@ export function CalcView({ utility, t }: CalcViewProps) {
 
   const topSavings = useMemo(() => {
     const suggestions: Array<{ title: string; detail: string; savedPkr: number }> = [];
-    for (const item of items) {
-      if (item.qty === 0 || item.hoursPerDay === 0) continue;
+    for (const item of appliances) {
+      if (!item.enabled || item.qty === 0 || item.hoursPerDay === 0) continue;
       const reductionHours = item.hoursPerDay >= 1 ? 1 : 0.5;
       const deltaUnits = Math.round((item.watts * item.qty * reductionHours * 30) / 1000);
       if (deltaUnits <= 0) continue;
       const reducedBill = estimateMonthlyBill(Math.max(0, monthlyUnits - deltaUnits), { utility });
-      const savedPkr = Math.max(0, estimate.totalPayableWithinDueDate - reducedBill.totalPayableWithinDueDate);
+      const savedPkr = Math.max(
+        0,
+        estimate.totalPayableWithinDueDate - reducedBill.totalPayableWithinDueDate
+      );
       suggestions.push({
         title: `Cut ${item.name} by ${reductionHours} hr/day`,
         detail: `Saves ~${deltaUnits} kWh/month`,
@@ -112,83 +172,231 @@ export function CalcView({ utility, t }: CalcViewProps) {
       });
     }
     return suggestions.sort((a, b) => b.savedPkr - a.savedPkr).slice(0, 3);
-  }, [items, monthlyUnits, estimate.totalPayableWithinDueDate, utility]);
+  }, [appliances, monthlyUnits, estimate.totalPayableWithinDueDate, utility]);
+
+  const handleSync = () => {
+    onSyncToSolar();
+    setSyncedToast(true);
+    setTimeout(() => setSyncedToast(false), 2200);
+  };
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[26px] font-bold tracking-[-0.6px] text-on-surface sm:text-[34px]">
-          {t.calc.title}
-        </h1>
-        <p className="text-sm text-on-surface-muted">{t.calc.subtitle}</p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-[26px] font-bold tracking-[-0.6px] text-on-surface sm:text-[34px]">
+            {t.calc.title}
+          </h1>
+          <p className="text-sm text-on-surface-muted">{t.calc.subtitle}</p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowAdd((v) => !v)}
+          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-on-primary shadow-card transition-opacity hover:opacity-90"
+        >
+          {showAdd ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+          {showAdd ? "Close Form" : "+ Add Custom Appliance"}
+        </button>
       </div>
 
+      {/* Add Custom Appliance Inline Panel */}
+      {showAdd && (
+        <section className="card-surface p-6 space-y-5">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-on-surface-muted">
+              Quick Presets
+            </p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {APPLIANCE_PRESETS.map((preset) => (
+                <button
+                  key={preset.name}
+                  type="button"
+                  onClick={() => addAppliance(preset)}
+                  className="min-h-10 rounded-full bg-surface-elevated px-4 text-xs font-semibold text-on-surface transition-colors hover:bg-primary-container"
+                >
+                  + {preset.name} ({preset.watts}W)
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-3 border-t border-outline-subtle pt-4 sm:grid-cols-2 lg:grid-cols-5">
+            <label className="block lg:col-span-2">
+              <span className="text-xs font-semibold text-on-surface-muted">Appliance Name</span>
+              <input
+                type="text"
+                placeholder="e.g. Deep Freezer"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-[14px] bg-surface-elevated px-3.5 text-sm font-medium text-on-surface outline-none focus:ring-2 focus:ring-primary"
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-semibold text-on-surface-muted">Watts (W)</span>
+              <input
+                type="number"
+                min={1}
+                value={newWatts}
+                onChange={(e) => setNewWatts(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-[14px] bg-surface-elevated px-3.5 text-sm font-bold text-on-surface outline-none focus:ring-2 focus:ring-primary tabular-nums"
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-semibold text-on-surface-muted">Qty / Hrs</span>
+              <div className="mt-1 flex gap-2">
+                <input
+                  type="number"
+                  min={1}
+                  value={newQty}
+                  onChange={(e) => setNewQty(e.target.value)}
+                  className="min-h-11 w-1/2 rounded-[14px] bg-surface-elevated px-2.5 text-center text-sm font-bold text-on-surface outline-none tabular-nums"
+                />
+                <input
+                  type="number"
+                  min={0.5}
+                  step={0.5}
+                  value={newHours}
+                  onChange={(e) => setNewHours(e.target.value)}
+                  className="min-h-11 w-1/2 rounded-[14px] bg-surface-elevated px-2.5 text-center text-sm font-bold text-on-surface outline-none tabular-nums"
+                />
+              </div>
+            </label>
+            <div className="flex items-end">
+              <button
+                type="button"
+                onClick={() => addAppliance()}
+                className="min-h-11 w-full rounded-full bg-lcd px-4 text-sm font-semibold text-on-lcd"
+              >
+                Add Item
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Appliance List */}
+        {/* Editable Appliance List */}
         <section className="space-y-3 lg:col-span-7">
-          {items.map((item) => {
-            const itemKwh = Math.round((item.watts * item.qty * item.hoursPerDay * 30) / 1000);
+          {appliances.length === 0 && (
+            <div className="card-surface p-8 text-center text-sm text-on-surface-muted">
+              No appliances yet. Click <strong>+ Add Custom Appliance</strong> above to start calculating.
+            </div>
+          )}
+
+          {appliances.map((item) => {
+            const itemKwh = item.enabled
+              ? Math.round((item.watts * item.qty * item.hoursPerDay * 30) / 1000)
+              : 0;
             return (
               <div
                 key={item.id}
-                className="card-surface flex flex-wrap items-center justify-between gap-4 p-5"
+                className={`card-surface space-y-3 p-5 transition-opacity ${
+                  item.enabled ? "opacity-100" : "opacity-60"
+                }`}
               >
-                <div className="flex items-center gap-3.5">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-elevated">
-                    {renderIcon(item.icon)}
-                  </span>
-                  <div>
-                    <p className="font-display text-base font-bold text-on-surface">{item.name}</p>
-                    <p className="text-xs text-on-surface-muted tabular-nums">
-                      {item.subtitle} · {itemKwh} kWh/mo
-                    </p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surface-elevated">
+                      {renderIcon(item.icon)}
+                    </span>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <input
+                        type="text"
+                        value={item.name}
+                        onChange={(e) => updateItem(item.id, { name: e.target.value })}
+                        aria-label="Appliance name"
+                        className="w-full bg-transparent font-display text-base font-bold text-on-surface outline-none focus:rounded-lg focus:bg-surface-elevated focus:px-2"
+                      />
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-on-surface-muted">
+                        <label className="inline-flex items-center gap-1 rounded-full bg-surface-elevated px-2.5 py-0.5">
+                          <input
+                            type="number"
+                            min={1}
+                            value={item.watts}
+                            onChange={(e) =>
+                              updateItem(item.id, { watts: Number(e.target.value) || 0 })
+                            }
+                            aria-label={`${item.name} wattage`}
+                            className="w-14 bg-transparent text-right font-semibold text-on-surface outline-none tabular-nums"
+                          />
+                          <span>W</span>
+                        </label>
+                        <span dir="ltr" className="tabular-nums font-medium">
+                          {itemKwh} kWh/mo
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => updateItem(item.id, { enabled: !item.enabled })}
+                      title={item.enabled ? "Turn off in calculation" : "Turn on in calculation"}
+                      className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+                        item.enabled
+                          ? "bg-safe-container text-safe"
+                          : "bg-surface-elevated text-on-surface-muted"
+                      }`}
+                    >
+                      <Power className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteItem(item.id)}
+                      title="Delete appliance"
+                      className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-elevated text-on-surface-muted transition-colors hover:bg-danger-container hover:text-danger"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4">
+                <div className="flex flex-wrap items-center gap-3 pt-1">
                   {/* Qty Stepper */}
-                  <div className="flex items-center gap-2 rounded-full bg-surface-elevated p-1">
+                  <div className="flex items-center gap-1.5 rounded-full bg-surface-elevated p-1">
                     <button
                       type="button"
                       onClick={() => updateItem(item.id, { qty: item.qty - 1 })}
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-on-surface shadow-card"
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-on-surface shadow-card"
                       aria-label={`Decrease ${item.name} quantity`}
                     >
-                      <Minus className="h-4 w-4" />
+                      <Minus className="h-3.5 w-3.5" />
                     </button>
-                    <span className="min-w-8 text-center text-sm font-bold text-on-surface tabular-nums">
+                    <span dir="ltr" className="min-w-8 text-center text-xs font-bold text-on-surface tabular-nums">
                       {item.qty}×
                     </span>
                     <button
                       type="button"
                       onClick={() => updateItem(item.id, { qty: item.qty + 1 })}
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-on-surface shadow-card"
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-on-surface shadow-card"
                       aria-label={`Increase ${item.name} quantity`}
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-3.5 w-3.5" />
                     </button>
                   </div>
 
                   {/* Hours Stepper */}
-                  <div className="flex items-center gap-2 rounded-full bg-surface-elevated p-1">
+                  <div className="flex items-center gap-1.5 rounded-full bg-surface-elevated p-1">
                     <button
                       type="button"
                       onClick={() => updateItem(item.id, { hoursPerDay: item.hoursPerDay - 0.5 })}
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-on-surface shadow-card"
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-on-surface shadow-card"
                       aria-label={`Decrease ${item.name} hours`}
                     >
-                      <Minus className="h-4 w-4" />
+                      <Minus className="h-3.5 w-3.5" />
                     </button>
-                    <span className="min-w-14 text-center text-sm font-bold text-on-surface tabular-nums">
+                    <span dir="ltr" className="min-w-12 text-center text-xs font-bold text-on-surface tabular-nums">
                       {item.hoursPerDay}h/d
                     </span>
                     <button
                       type="button"
                       onClick={() => updateItem(item.id, { hoursPerDay: item.hoursPerDay + 0.5 })}
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-on-surface shadow-card"
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-on-surface shadow-card"
                       aria-label={`Increase ${item.name} hours`}
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
@@ -225,6 +433,15 @@ export function CalcView({ utility, t }: CalcViewProps) {
               </div>
             </div>
 
+            <button
+              type="button"
+              onClick={handleSync}
+              className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-on-primary transition-opacity hover:opacity-90"
+            >
+              <Send className="h-4 w-4" />
+              {syncedToast ? "Synced to Solar & Home ✓" : "Send to Solar & Home"}
+            </button>
+
             {slabSavings.targetUnits > 0 && slabSavings.unitsToReduce > 0 && (
               <div className="mt-5 rounded-[20px] bg-primary/18 p-4">
                 <div className="flex items-center gap-2 text-sm font-semibold text-white">
@@ -234,7 +451,10 @@ export function CalcView({ utility, t }: CalcViewProps) {
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-white/80 tabular-nums">
-                  Estimated monthly savings: <strong className="text-white">Rs {slabSavings.savingsPkr.toLocaleString("en-US")}</strong>
+                  Estimated monthly savings:{" "}
+                  <strong className="text-white">
+                    Rs {slabSavings.savingsPkr.toLocaleString("en-US")}
+                  </strong>
                   {slabSavings.crossesProtectedBoundary ? " (restores Protected tier!)" : ""}
                 </p>
               </div>
@@ -244,7 +464,7 @@ export function CalcView({ utility, t }: CalcViewProps) {
             <div className="mt-6">
               <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-white/65">
                 <Sparkles className="h-3.5 w-3.5 text-primary" />
-                Top 3 Money-Saving Changes
+                {t.calc.topChanges}
               </p>
               <ul className="mt-3 space-y-2.5">
                 {topSavings.map((s) => (
@@ -256,7 +476,7 @@ export function CalcView({ utility, t }: CalcViewProps) {
                       <p className="font-semibold text-white">{s.title}</p>
                       <p className="text-xs text-white/60">{s.detail}</p>
                     </div>
-                    <span className="font-display text-sm font-bold text-[#4ADE80] tabular-nums">
+                    <span dir="ltr" className="font-display text-sm font-bold text-[#4ADE80] tabular-nums">
                       -Rs {s.savedPkr.toLocaleString("en-US")}
                     </span>
                   </li>

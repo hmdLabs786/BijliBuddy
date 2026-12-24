@@ -32,6 +32,29 @@ export async function postScanBill(file: File): Promise<ScanBillResponse> {
   return payload;
 }
 
+export interface ScanMeterResponse {
+  reading_kwh: number;
+  confidence: "high" | "medium" | "low";
+  note: string;
+  meta: { zeroStorage: boolean };
+}
+
+export async function postScanMeter(file: File): Promise<ScanMeterResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch(apiUrl("/api/scan-meter"), {
+    method: "POST",
+    body: formData,
+  });
+
+  const payload = (await res.json()) as ScanMeterResponse & { error?: string };
+  if (!res.ok) {
+    throw new Error(payload.error || "Unable to read meter photo right now.");
+  }
+  return payload;
+}
+
 export interface ExplainResponse {
   explanation: string;
   language: ExplainLanguage;
