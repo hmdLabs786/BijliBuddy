@@ -43,9 +43,10 @@ export function AsaanView({
   onNavigateAndPro,
 }: AsaanViewProps) {
   const [prepReminder, setPrepReminder] = useState(true);
-  const [now, setNow] = useState<Date>(() => new Date());
+  const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
+    setNow(new Date());
     const id = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(id);
   }, []);
@@ -55,8 +56,14 @@ export function AsaanView({
   const isSafe = audit.isProtectedEligible;
   const protectedPct = Math.min(100, Math.round((bill.units_consumed_kwh / 200) * 100));
 
-  const gridStatus = getFeederStatusAt(feeder, now);
-  const nextEvent = getNextEventCountdown(feeder, now);
+  const gridStatus = now ? getFeederStatusAt(feeder, now) : "ON";
+  const nextEvent = now
+    ? getNextEventCountdown(feeder, now)
+    : {
+        label: feeder.isExempt ? "Exempt Feeder · 24/7 Power" : "Next outage",
+        countdown: "--h --m",
+        isOutNow: false,
+      };
   const timeline = useMemo(() => buildHourlyTimeline(feeder), [feeder]);
 
   const reasonText = isSafe

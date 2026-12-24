@@ -69,9 +69,10 @@ export function HomeView({
 }: HomeViewProps) {
   const [prepReminder, setPrepReminder] = useState(true);
   const [chartRange, setChartRange] = useState<"7d" | "6m">("6m");
-  const [now, setNow] = useState<Date>(() => new Date());
+  const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
+    setNow(new Date());
     const id = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(id);
   }, []);
@@ -81,8 +82,14 @@ export function HomeView({
     [feeder, bill.feeder_name]
   );
 
-  const status = getFeederStatusAt(activeFeeder, now);
-  const nextEvent = getNextEventCountdown(activeFeeder, now);
+  const status = now ? getFeederStatusAt(activeFeeder, now) : "ON";
+  const nextEvent = now
+    ? getNextEventCountdown(activeFeeder, now)
+    : {
+        label: activeFeeder.isExempt ? "Exempt Feeder · 24/7 Power" : "Next outage",
+        countdown: "--h --m",
+        isOutNow: false,
+      };
 
   const protectedPct = Math.min(100, Math.round((bill.units_consumed_kwh / 200) * 100));
   const arcRadius = 74;
