@@ -1,0 +1,272 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Gauge, Share2, ShieldCheck, AlertTriangle } from "lucide-react";
+import {
+  calculateKirayedarSplit,
+  type ScannedBillData,
+} from "@/lib/tariff-engine";
+
+interface MeterViewProps {
+  bill: ScannedBillData;
+}
+
+export function MeterView({ bill }: MeterViewProps) {
+  const [todayReading, setTodayReading] = useState<string>(
+    String(bill.previous_reading + 110)
+  );
+  const [daysElapsed, setDaysElapsed] = useState<string>("15");
+
+  const [mainPrev, setMainPrev] = useState<string>(String(bill.previous_reading));
+  const [mainCurr, setMainCurr] = useState<string>(String(bill.current_reading));
+  const [subPrev, setSubPrev] = useState<string>("4200");
+  const [subCurr, setSubCurr] = useState<string>("4272");
+  const [totalBillInput, setTotalBillInput] = useState<string>(
+    String(Math.round(bill.printed_charges.total_payable_within_due_date))
+  );
+
+  const pace = useMemo(() => {
+    const todayNum = Number(todayReading);
+    const daysNum = Math.max(1, Math.min(31, Number(daysElapsed) || 15));
+    const usedSoFar = Math.max(0, todayNum - bill.previous_reading);
+    const dailyAvg = usedSoFar / daysNum;
+    const projectedMonthly = Math.round(dailyAvg * 30);
+    const pct = Math.min(100, Math.round((projectedMonthly / 200) * 100));
+    return { usedSoFar, dailyAvg, projectedMonthly, pct, isSafe: projectedMonthly <= 200 };
+  }, [todayReading, daysElapsed, bill.previous_reading]);
+
+  const splitResult = useMemo(() => {
+    try {
+      const result = calculateKirayedarSplit({
+        mainPrev: Number(mainPrev) || 0,
+        mainCurr: Number(mainCurr) || 0,
+        subPrev: Number(subPrev) || 0,
+        subCurr: Number(subCurr) || 0,
+        totalBillPkr: Number(totalBillInput) || 0,
+      });
+      return { data: result, error: null };
+    } catch (err) {
+      return {
+        data: null,
+        error: err instanceof Error ? err.message : "Check meter readings.",
+      };
+    }
+  }, [mainPrev, mainCurr, subPrev, subCurr, totalBillInput]);
+
+  const whatsappHref = splitResult.data
+    ? `https://wa.me/?text=${encodeURIComponent(splitResult.data.whatsappSummary)}`
+    : "#";
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-[26px] font-bold tracking-[-0.6px] text-on-surface sm:text-[34px]">
+          Live Meter Check & Kirayedar Splitter
+        </h1>
+        <p className="text-sm text-on-surface-muted">
+          Track mid-month pace against 200 kWh and split shared bills fairly.
+        </p>
+      </div>
+
+      {/* Live Meter Pace Check */}
+      <section className="card-surface p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-scanner">
+              <Gauge className="h-5 w-5 text-scanner-deep" />
+            </span>
+            <div>
+              <h2 className="font-display text-lg font-bold text-on-surface">
+                Live Meter Pace Check
+              </h2>
+              <p className="text-xs text-on-surface-muted tabular-nums">
+                Last printed reading: {bill.previous_reading.toLocaleString("en-US")}
+              </p>
+            </div>
+          </div>
+
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+              pace.isSafe
+                ? "bg-safe-container text-on-safe-container"
+                : "bg-danger-container text-on-danger-container"
+            }`}
+          >
+            {pace.isSafe ? (
+              <ShieldCheck className="h-3.5 w-3.5 text-safe" />
+            ) : (
+              <AlertTriangle className="h-3.5 w-3.5 text-danger" />
+            )}
+            {pace.isSafe ? "On track for Protected" : "Risk of breaking 200 kWh"}
+          </span>
+        </div>
+
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-xs font-semibold text-on-surface-muted">
+              Today&apos;s Meter Reading
+            </span>
+            <input
+              type="number"
+              value={todayReading}
+              onChange={(e) => setTodayReading(e.target.value)}
+              className="mt-1.5 min-h-12 w-full rounded-[16px] bg-surface-elevated px-4 text-base font-bold text-on-surface outline-none focus:ring-2 focus:ring-primary tabular-nums"
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-xs font-semibold text-on-surface-muted">
+              Days Elapsed in Cycle
+            </span>
+            <input
+              type="number"
+              min={1}
+              max={31}
+              value={daysElapsed}
+              onChange={(e) => setDaysElapsed(e.target.value)}
+              className="mt-1.5 min-h-12 w-full rounded-[16px] bg-surface-elevated px-4 text-base font-bold text-on-surface outline-none focus:ring-2 focus:ring-primary tabular-nums"
+            />
+          </label>
+        </div>
+
+        <div className="mt-6 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="text-on-surface-muted tabular-nums">
+              Used so far: <strong className="text-on-surface">{pace.usedSoFar} kWh</strong> ({pace.dailyAvg.toFixed(1)} kWh/day)
+            </span>
+            <span className="font-display font-bold text-on-surface tabular-nums">
+              Projected: {pace.projectedMonthly} / 200 kWh
+            </span>
+          </div>
+          <div className="h-4 w-full overflow-hidden rounded-full bg-outline-subtle">
+            <div
+              className={`h-full rounded-full transition-all ${
+                pace.isSafe ? "bg-safe" : "bg-danger"
+              }`}
+              style={{ width: `${pace.pct}%` }}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Kirayedar Sub-Meter Splitter */}
+      <section className="card-surface p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-xl font-bold text-on-surface">
+              Kirayedar Sub-Meter Splitter
+            </h2>
+            <p className="text-sm text-on-surface-muted">
+              Barabar unit-wise hisaab — zero tenant dispute.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <label className="block">
+            <span className="text-xs font-semibold text-on-surface-muted">Main Prev</span>
+            <input
+              type="number"
+              value={mainPrev}
+              onChange={(e) => setMainPrev(e.target.value)}
+              className="mt-1.5 min-h-12 w-full rounded-[16px] bg-surface-elevated px-4 text-sm font-bold text-on-surface outline-none focus:ring-2 focus:ring-primary tabular-nums"
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-semibold text-on-surface-muted">Main Curr</span>
+            <input
+              type="number"
+              value={mainCurr}
+              onChange={(e) => setMainCurr(e.target.value)}
+              className="mt-1.5 min-h-12 w-full rounded-[16px] bg-surface-elevated px-4 text-sm font-bold text-on-surface outline-none focus:ring-2 focus:ring-primary tabular-nums"
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-semibold text-on-surface-muted">Sub Prev</span>
+            <input
+              type="number"
+              value={subPrev}
+              onChange={(e) => setSubPrev(e.target.value)}
+              className="mt-1.5 min-h-12 w-full rounded-[16px] bg-surface-elevated px-4 text-sm font-bold text-on-surface outline-none focus:ring-2 focus:ring-primary tabular-nums"
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-semibold text-on-surface-muted">Sub Curr</span>
+            <input
+              type="number"
+              value={subCurr}
+              onChange={(e) => setSubCurr(e.target.value)}
+              className="mt-1.5 min-h-12 w-full rounded-[16px] bg-surface-elevated px-4 text-sm font-bold text-on-surface outline-none focus:ring-2 focus:ring-primary tabular-nums"
+            />
+          </label>
+          <label className="block sm:col-span-2 lg:col-span-1">
+            <span className="text-xs font-semibold text-on-surface-muted">Total Bill (PKR)</span>
+            <input
+              type="number"
+              value={totalBillInput}
+              onChange={(e) => setTotalBillInput(e.target.value)}
+              className="mt-1.5 min-h-12 w-full rounded-[16px] bg-surface-elevated px-4 text-sm font-bold text-on-surface outline-none focus:ring-2 focus:ring-primary tabular-nums"
+            />
+          </label>
+        </div>
+
+        {splitResult.error ? (
+          <div className="mt-5 rounded-[18px] bg-danger-container px-4 py-3 text-sm font-medium text-on-danger-container">
+            {splitResult.error}
+          </div>
+        ) : (
+          splitResult.data && (
+            <div className="mt-6 space-y-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {/* Ground Floor — Charcoal Card */}
+                <div className="rounded-[24px] bg-lcd p-6 text-on-lcd shadow-dock">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-white/65">
+                    Ground / Main Floor
+                  </p>
+                  <p className="mt-2 font-display text-[36px] font-bold leading-none text-white tabular-nums">
+                    Rs {splitResult.data.mainSharePkr.toLocaleString("en-US")}
+                  </p>
+                  <p className="mt-2 text-sm text-white/75 tabular-nums">
+                    {splitResult.data.mainUnits} kWh ({splitResult.data.mainPercent.toFixed(1)}%)
+                  </p>
+                </div>
+
+                {/* Upper Floor — Soft Mint Card */}
+                <div className="rounded-[24px] bg-safe-container p-6 text-on-safe-container">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-on-safe-container/75">
+                    Upper / Sub-Meter Floor
+                  </p>
+                  <p className="mt-2 font-display text-[36px] font-bold leading-none text-on-safe-container tabular-nums">
+                    Rs {splitResult.data.subSharePkr.toLocaleString("en-US")}
+                  </p>
+                  <p className="mt-2 text-sm text-on-safe-container/80 tabular-nums">
+                    {splitResult.data.subUnits} kWh ({splitResult.data.subPercent.toFixed(1)}%)
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-surface-elevated p-4">
+                <p className="text-sm text-on-surface-muted tabular-nums">
+                  Effective blended rate:{" "}
+                  <strong className="text-on-surface">
+                    Rs {splitResult.data.ratePerUnitEffective.toFixed(2)} / unit
+                  </strong>{" "}
+                  ({splitResult.data.totalUnits} kWh total)
+                </p>
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-safe px-6 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                >
+                  <Share2 className="h-4 w-4" />
+                  Share WhatsApp Receipt
+                </a>
+              </div>
+            </div>
+          )
+        )}
+      </section>
+    </div>
+  );
+}

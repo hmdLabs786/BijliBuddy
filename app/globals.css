@@ -96,3 +96,22 @@
   border-radius: 24px;
   box-shadow: 0 4px 24px rgba(24, 24, 27, 0.04);
 }
+
+@keyframes scanline {
+  0% {
+    transform: translateY(0%);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(240px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0%);
+    opacity: 0.85;
+  }
+}
+
+.animate-scanline {
+  animation: scanline 2.2s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
