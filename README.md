@@ -114,3 +114,33 @@ BijliBuddy/
     ├── i18n.ts                      # EN / Roman Urdu / Urdu (RTL) dictionary
     ├── mock-feeders.ts              # Karachi feeder load-shedding schedules
     └── sample-bills.ts              # Verified offline sample bill fixtures
+
+```
+## Local Setup
+
+# 1. Clone & install
+git clone [https://github.com/hmdLabs786/BijliBuddy.git](https://github.com/hmdLabs786/BijliBuddy.git)
+cd BijliBuddy
+npm install
+
+# 2. Configure environment
+cp .env.example .env.local
+# Add your key to .env.local:
+# GEMINI_API_KEY=your_google_ai_studio_key
+# GEMINI_MODEL=gemini-3.5-flash-lite   # optional override
+# NEXT_PUBLIC_API_BASE_URL=            # optional for Capacitor APK
+
+# 3. Verify & run
+npm test        # Run all 9 tariff engine unit tests
+npm run dev     # Start local server at http://localhost:3000
+npm run build   # Production build check
+
+## What's Next
+
+Direct Android APK Release: Compile and publish the synced Capacitor Android project (android/) as a downloadable .apk on GitHub Releases once off-event network constraints clear.
+
+Live Feeder Data & Alerts: Integrate official utility outage feeds and push notifications where APIs become publicly available.
+
+Multi-Month Bill OCR Trends: Automatically aggregate scanned back-page tax breakdowns into year-over-year savings reports.
+
+Made in Karachi for CodeStorm — Hack Day Karachi (Saylani SMIT × MLH)
