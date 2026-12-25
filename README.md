@@ -125,15 +125,15 @@ npm install
 
 # 2. Configure environment
 cp .env.example .env.local
-# Add your key to .env.local:
-# GEMINI_API_KEY=your_google_ai_studio_key
-# GEMINI_MODEL=gemini-3.5-flash-lite   # optional override
-# NEXT_PUBLIC_API_BASE_URL=            # optional for Capacitor APK
+ Add your key to .env.local:
+ GEMINI_API_KEY=your_google_ai_studio_key
+ GEMINI_MODEL=gemini-3.5-flash-lite   
+ NEXT_PUBLIC_API_BASE_URL=            
 
 # 3. Verify & run
-npm test        # Run all 9 tariff engine unit tests
-npm run dev     # Start local server at http://localhost:3000
-npm run build   # Production build check
+npm test         
+npm run dev      
+npm run build    
 
 ## What's Next
 
