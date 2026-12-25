@@ -125,10 +125,14 @@ npm install
 
 # 2. Configure environment
 cp .env.example .env.local
- Add your key to .env.local:
- GEMINI_API_KEY=your_google_ai_studio_key
- GEMINI_MODEL=gemini-3.5-flash-lite   
- NEXT_PUBLIC_API_BASE_URL=            
+
+- **Add your key to .env.local:**
+
+- **GEMINI_API_KEY=your_google_ai_studio_key**
+
+- **GEMINI_MODEL=gemini-3.5-flash-lite**   
+
+- **NEXT_PUBLIC_API_BASE_URL=**            
 
 # 3. Verify & run
 npm test         
