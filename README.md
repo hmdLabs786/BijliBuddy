@@ -116,35 +116,3 @@ BijliBuddy/
     └── sample-bills.ts              # Verified offline sample bill fixtures
 
 ```
-## Local Setup
-
-# 1. Clone & install
-git clone [https://github.com/hmdLabs786/BijliBuddy.git](https://github.com/hmdLabs786/BijliBuddy.git)
-cd BijliBuddy
-npm install
-
-# 2. Configure environment
-cp .env.example .env.local
-
-- **Add your key to .env.local:**
-
-- **GEMINI_API_KEY=your_google_ai_studio_key**
-
-- **GEMINI_MODEL=gemini-3.5-flash-lite**   
-
-- **NEXT_PUBLIC_API_BASE_URL=**            
-
-# 3. Verify & run
-npm test         
-npm run dev      
-npm run build    
-
-## What's Next
-
-Direct Android APK Release: Compile and publish the synced Capacitor Android project (android/) as a downloadable .apk on GitHub Releases once off-event network constraints clear.
-
-Live Feeder Data & Alerts: Integrate official utility outage feeds and push notifications where APIs become publicly available.
-
-Multi-Month Bill OCR Trends: Automatically aggregate scanned back-page tax breakdowns into year-over-year savings reports.
-
-Made in Karachi for CodeStorm — Hack Day Karachi (Saylani SMIT × MLH)
