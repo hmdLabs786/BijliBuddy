@@ -1,100 +1,116 @@
+<div align="center">
+
+<img src="./public/bijli-buddy-icon.png" alt="Bijli Buddy Logo" width="84" height="84" />
+
 # Bijli Buddy
 
-> **Har ghar ke haath mein bijli ka saaf hisaab**
+**Har ghar ke haath mein bijli ka saaf hisaab — Simple, Transparent, Trustworthy.**
 
-A calm, bilingual electricity companion built for **Karachi (K-Electric)** and all of **Pakistan (`LESCO`, `IESCO`, `MEPCO`, `HESCO`, `SEPCO`, `PESCO`)**. Bijli Buddy helps families audit bills, avoid the 200-unit Protected slab cliff, track real meter pace, split tenant bills fairly, and evaluate 5 kW rooftop solar payback—with **zero LLM arithmetic** on PKR totals.
+A full-stack electricity assistant for households in Karachi and across Pakistan—combining **zero-storage Gemini Vision OCR** with a **deterministic TypeScript tariff engine** to audit bills, track the 200-unit Protected cliff, split tenant sub-meters fairly, and plan around load shedding.
+
+![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-9%2F9_Passing-16A34A?style=flat-square&logo=vitest&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini_API-Vision_%26_Chat-FF5A1F?style=flat-square&logo=googlegemini&logoColor=white)
+
+**[Live Demo](https://bijlibuddy-hm.vercel.app/)** · **[GitHub Repository](https://github.com/hmdLabs786/BijliBuddy)**
+
+*Built for **CodeStorm — Hack Day Karachi** (Saylani SMIT × MLH) · Track 5: Bijli Buddy (Energy Solutions)*
+
+</div>
 
 ---
 
-## Why Bijli Buddy?
+## The Problem
 
-Electricity bills in Pakistan are hard to verify: a single summer spike above **200 kWh** removes the Protected discount for **6 consecutive months**, crossing **300 → 301 kWh** or **Rs 25,000** triggers steep slab/tax jumps (7.5% Advance Income Tax for non-active filers), and late payment adds **+5% to +10%**. Bijli Buddy turns dense utility bills into clear, trustworthy numbers anyone in the family can understand.
+Households in Karachi and across Pakistan face surprise electricity bills every month—not just from high usage, but from:
+- **The 200-Unit Protected Cliff:** Crossing 200 kWh even once in a rolling 6-month window breaks Protected status and reprices the entire bill at a significantly higher tariff.
+- **Confusing Surcharges & Taxes:** Printed bills mix base slab charges with FC/PHL surcharge, FCA/FFCA, QTA, Electricity Duty (1.5%), GST (18%), PTV fee (Rs 35), MUCT/KMC (Rs 20), 7.5% Advance Income Tax (non-filers on bills ≥ Rs 25,000), and 5%/10% late payment surcharges.
+- **Flat-Rate Online Calculators:** Most existing tools simply multiply a single flat rate per unit instead of modeling real NEPRA/KE progressive slabs.
+- **Shared Meter Disputes & Load Shedding:** Families with ground/upper portions struggle to divide shared bills fairly, while peak hours (6–10 PM) and daily load-shedding windows make appliance planning difficult.
+
+## Our Solution: AI Reads, Deterministic Math Audits
+
+Bijli Buddy deliberately **separates AI from arithmetic** so users get the speed of multimodal AI without billing hallucinations:
+
+| Layer | Responsibility | Tech |
+| :--- | :--- | :--- |
+| **Multimodal Extraction** | Reads K-Electric / DISCO bill photos (including front-page-only e-bills) & physical meter digits in memory | Gemini Vision REST API (`gemini-3.5-flash-lite`) |
+| **Deterministic Tariff Engine** | Computes exact progressive slabs, surcharges, taxes, Protected eligibility, late fees & tenant splits | Pure TypeScript (`lib/tariff-engine.ts`) + **9/9 Vitest unit tests** |
+| **Hardened API Gateway** | Protects API keys, enforces MIME/size limits, rate limits requests, validates schemas & handles fallbacks | 5 Next.js App Router server routes + Zod v4 |
+| **Local-First Workspace** | Persists multi-home profiles, custom appliances, saved bill audits & timestamped meter logs privately | Browser `localStorage` + JSON Export |
 
 ---
 
 ## Key Features
 
-- **Protected 200-Unit Cliff Radar** — Rolling 6-month eligibility shield, arc gauge, segmented usage bar, and 7-Day / 6-Month Recharts trends.
-- **Zero-Storage Gemini Vision Bill & Meter OCR** — Scans bill photos (`POST /api/scan-bill`) and physical electricity meter digits (`POST /api/scan-meter`) strictly in memory. Gracefully handles front-page-only KE e-bills and offline sample bills.
-- **Deterministic Pakistan Tariff Engine (`lib/tariff-engine.ts`)** — Uniform Lifeline, Protected, and Unprotected residential slabs, FC/FCA/QTA surcharges, 1.5% Electricity Duty, 18% GST, PTV fee, MUCT (Rs 20 KE), previous dues, 7.5% AIT threshold, and 5%/10% late payment surcharges. Verified with **9/9 Vitest unit tests**.
-- **Guardrailed AI Copilot (`POST /api/chat`)** — Context-aware electricity assistant strictly scoped to Pakistani electricity, tariffs, load-shedding, solar, and energy saving (politely declines off-topic queries) with deterministic offline fallbacks.
-- **Custom Appliance Calculator & AI Savings Plan (`POST /api/optimize-plan`)** — Inline editable wattage/name, enable/disable toggles, 8 Pakistani appliance presets, slab-jump delta simulator, and a 3-step visual savings plan card.
-- **Kirayedar Sub-Meter Splitter** — Fair proportional split between Ground/Main and Upper/Sub-meter floors with a 1-tap WhatsApp receipt summary.
-- **Outage Schedule, Peak Hours & 5 kW Solar ROI** — 24-hour feeder timeline, 6–10 PM peak warnings, UPS/generator cost toggle, live Grid vs Solar payback estimate, `118` helpline, and `8119` SMS alert guide.
-- **Asaan Mode & Multilingual RTL (`EN | Roman | اردو`)** — High-legibility elder-friendly mode with full UI translation and automatic Urdu RTL direction.
-- **Local-First Multi-Home Workspace (`lib/store.ts`)** — Persistent `localStorage` profiles, saved bill history, meter reading log with `+kWh/day` delta, and JSON export.
+- **Protected 200-Unit Cliff Radar** — Tracks rolling 6-month consumption against the 200 kWh shield and warns how much headroom remains (or which prior spike broke Protected eligibility).
+- **Zero-Storage Bill & Meter Photo OCR** — Upload or snap a bill photo (`POST /api/scan-bill`) or physical electricity meter (`POST /api/scan-meter`) to extract readings automatically without storing images on any server. Gracefully handles front-page-only KE e-bills when itemized taxes are on the back page.
+- **Deterministic Bill Auditor & 118 / NEPRA Complaint Draft** — Compares printed charges against engine-audited math across `KE`, `LESCO`, `IESCO`, `MEPCO`, `HESCO`, `SEPCO`, and `PESCO`, and drafts a ready-to-copy 118 / NEPRA complaint when discrepancies appear.
+- **Guardrailed Gemini AI Copilot & 3-Step Savings Plan** — Context-aware assistant (`POST /api/chat`) strictly scoped to Pakistani electricity, tariffs, load shedding, solar ROI, and appliances—politely declining off-topic prompts in English, Roman Urdu, or Urdu. One click in the calculator generates a scannable 3-step savings plan (`POST /api/optimize-plan`).
+- **Editable Custom Appliances & Slab Simulator (`Hisaab`)** — Add, rename, toggle, delete, or edit wattage (`W`) for any household appliance (with quick presets), see live slab-jump savings, and sync totals straight to the Solar ROI view.
+- **Kirayedar Sub-Meter Splitter** — Fair proportional unit-by-unit split between ground and upper floors, outputting a balanced total with a 1-tap **WhatsApp receipt share**.
+- **Load Shedding Timeline, Peak Hours & 5 kW Solar ROI** — Color-coded 24-hour feeder schedule (ON / Peak 6–10 PM / Load Shedding), 5 kW on-grid solar payback comparison, UPS cost toggle, and quick `118` / `8119` shortcuts.
+- **Dignified Asaan Mode & Multilingual UI** — Full **English | Roman Urdu | اردو (RTL)** support with a locked, full-width, high-legibility **Asaan Mode** designed for everyday smartphone users who prefer clear visual blocks over dense tables.
+- **Onboarding & Multi-Home Workspace** — Smooth 3-step onboarding (skippable), multi-home switching, reading-history deduplication, and JSON backup/reset controls.
 
 ---
 
-## Security Highlights
+## Security & Privacy Highlights
 
-- **Server-only `GEMINI_API_KEY`** — Never exposed to the browser or client bundle.
-- **Strict Zod validation** (`lib/validation.ts`) — Bounds-checks kWh (`0–50,000`), tolerates `null`/missing front-page-only fields, and masks account numbers to `last 4 digits` (`****5678`).
-- **Upload hardening** — Allows only `image/jpeg`, `image/png`, and `image/webp` up to **4 MB** (`415` / `413` on violation).
-- **IP rate limiting & timeouts** — Sliding-window in-memory rate limiter (`429`) and `AbortController` timeouts on every Gemini call.
-- **Zero-storage OCR** — Images are processed purely in RAM and never written to disk or external storage.
-- **Prompt-injection defense** — Bill and meter images are treated strictly as untrusted data; all currency math runs deterministically in TypeScript.
-
----
-
-## Judge Demo Accounts (1-Click Autofill)
-
-Built-in demo accounts on the Login screen (localStorage-based demo auth):
-
-| Profile | Email | Password | Preloaded Bill |
-| --- | --- | --- | --- |
-| **Demo 1 — Protected Family** | `demo.family@bijlibuddy.pk` | `Bijli@123` | `SAMPLE_BILL_PROTECTED_145` (145 kWh, Protected) |
-| **Demo 2 — High-Bill Non-Filer** | `demo.highbill@bijlibuddy.pk` | `Bijli@123` | `SAMPLE_BILL_HIGH_310` (310 kWh, 7.5% AIT tip) |
-
-You can also click **Skip** / **Continue as Guest** at any time to explore the full app immediately.
+- **Server-only `GEMINI_API_KEY`:** All 5 AI endpoints (`/api/scan-bill`, `/api/scan-meter`, `/api/explain`, `/api/chat`, `/api/optimize-plan`) execute server-side; no API key is ever exposed in client bundles.
+- **Zero-storage image processing:** Uploaded bill and meter photos are processed strictly in memory and discarded immediately after extraction.
+- **Account number masking:** Consumer account numbers are masked in the UI (`****5678` / `****1627`).
+- **Strict request hardening:** Zod v4 schema validation, MIME allowlist (`image/jpeg`, `image/png`, `image/webp`), `4 MB` upload cap, in-memory IP sliding-window rate limiting, `AbortController` timeouts, and safe error responses with no leaked stack traces.
+- **Strict AI topic guardrail:** System-prompt boundary keeps the copilot focused solely on Pakistani energy topics, with clean offline fallbacks if the key or network is unavailable.
 
 ---
 
-## Environment Variables
+## Judge Demo Accounts
 
-Copy `.env.example` to `.env.local`:
+Use the **one-click autofill buttons** on the Login screen (or click *Continue as Guest*):
 
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-3.5-flash-lite
-NEXT_PUBLIC_API_BASE_URL=
-NEXT_PUBLIC_APK_DOWNLOAD_URL=
-```
-
-- `GEMINI_API_KEY`: Required on the server for live OCR and Gemini AI responses (routes fall back gracefully when unset).
-- `GEMINI_MODEL`: Optional override (defaults to `gemini-3.5-flash-lite`).
-- `NEXT_PUBLIC_API_BASE_URL`: Optional API origin prefix for static Capacitor mobile builds.
-- `NEXT_PUBLIC_APK_DOWNLOAD_URL`: Optional direct URL for packaged Android APK downloads.
-
----
-
-## Commands
-
-```bash
-# Install dependencies
-npm install
-
-# Run deterministic tariff engine unit tests (9/9)
-npm test
-
-# Start local dev server
-npm run dev
-
-# Build production server bundle (Vercel)
-npm run build
-
-# Export static web bundle for Capacitor Android APK
-npm run build:apk-web
-
-# Sync web export into Capacitor Android project
-npm run cap:sync
-```
+| Profile | Email | Password | Sample Context |
+| :--- | :--- | :--- | :--- |
+| **Protected Family (Karachi)** | `demo.family@bijlibuddy.pk` | `Bijli@123` | `145 kWh` · All 6 prior months ≤ 200 kWh (Protected) |
+| **High-Bill Non-Filer** | `demo.highbill@bijlibuddy.pk` | `Bijli@123` | `310 kWh` · 300→301 slab jump & 7.5% AIT alert |
 
 ---
 
 ## Tech Stack
 
-- **Framework:** Next.js 15 (App Router), React 19, TypeScript
-- **Styling & Motion:** Tailwind CSS v4, Framer Motion, Lucide Icons, Recharts
-- **AI & Validation:** Gemini Vision & REST API (`gemini-3.5-flash-lite`), Zod v4
-- **Testing & Mobile:** Vitest, Capacitor 8 (`android/`)
+- **Frontend:** Next.js 15 (App Router), React, TypeScript, Tailwind CSS v4, Framer Motion, Recharts, Lucide React
+- **Backend / AI:** Next.js Route Handlers, Google Gemini API (`gemini-3.5-flash-lite` default, configurable via `GEMINI_MODEL`), Zod v4
+- **Testing:** Vitest (`9/9` deterministic tariff engine tests passing)
+- **Mobile Packaging:** Capacitor Android wrapper (`capacitor.config.ts`, `npm run build:apk-web`, `npm run cap:sync`)
+
+---
+
+## Project Structure
+
+```text
+BijliBuddy/
+├── app/
+│   ├── api/
+│   │   ├── scan-bill/route.ts       # Zero-storage Gemini Vision bill OCR + audit
+│   │   ├── scan-meter/route.ts      # Zero-storage Gemini Vision meter OCR
+│   │   ├── chat/route.ts            # Guardrailed electricity-only AI Copilot
+│   │   ├── explain/route.ts         # Plain-language bill explainer (EN/Roman/UR)
+│   │   └── optimize-plan/route.ts   # Structured 3-step AI savings plan
+│   ├── layout.tsx                   # App shell & Google Fonts
+│   └── page.tsx                     # Root client entry
+├── components/
+│   ├── AppShell.tsx                 # Responsive nav, mode lock, i18n, modals
+│   ├── AuthFlow.tsx                 # 3-step onboarding & Judge Demo login/signup
+│   ├── BijliCopilot.tsx             # Floating AI chat drawer
+│   ├── ui/ThemedSelect.tsx          # Custom themed accessible dropdown
+│   └── views/                       # Home, Scan, Meter, Calc, Solar, Asaan views
+└── lib/
+    ├── tariff-engine.ts             # Pure deterministic Pakistan slab/tax engine
+    ├── tariff-engine.test.ts        # 9 Vitest unit tests
+    ├── validation.ts                # Zod schemas, rate limiter, CORS helpers
+    ├── store.ts                     # Local-first multi-home workspace store
+    ├── i18n.ts                      # EN / Roman Urdu / Urdu (RTL) dictionary
+    ├── mock-feeders.ts              # Karachi feeder load-shedding schedules
+    └── sample-bills.ts              # Verified offline sample bill fixtures
